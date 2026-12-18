@@ -1,4 +1,4 @@
-// Run after npm run build. Set SHOTS to save frames from the first morph.
+// Run after npm run build. Set SHOTS to save the morph and each rider handoff.
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -19,7 +19,25 @@ try {
   await page.locator('.intro-statue').click();
   if (shots) await page.screenshot({path:join(shots,'samples.png')});
   for (const [i,id] of ['washington','napoleon','joan-of-arc','prince-eugene'].entries()) {
-    await page.evaluate(capture => {
+    await page.evaluate(async ({ id, shots, first }) => {
+      const base = '/leaders/' + id + '/';
+      const { battle } = await (await fetch(base + 'leader.json')).json();
+      const artwork = new Image();
+      artwork.src = base + battle.image;
+      await artwork.decode();
+      const { x, y } = battle.origin;
+      // At the handoff the rider should occupy exactly the same screen pixels
+      // as a cover crop anchored at the authored point, before the pullback.
+      const scale = Math.max(innerWidth/artwork.width, innerHeight/artwork.height);
+      const w = artwork.width*scale, h = artwork.height*scale;
+      const size = 41;
+      const crop = document.createElement('canvas');
+      crop.width = crop.height = size;
+      const ctx = crop.getContext('2d', { willReadFrequently:true });
+      const dx = Math.round(x*innerWidth) - 20, dy = Math.round(y*innerHeight) - 20;
+      ctx.drawImage(artwork, (innerWidth-w)*x-dx, (innerHeight-h)*y-dy, w, h);
+      const target = ctx.getImageData(0,0,size,size).data;
+      window.handoff = null;
       const frames = window.framesTaken = {};
       const times = window.frameTimes = [];
       const observer = new MutationObserver(() => {
@@ -28,13 +46,19 @@ try {
         const t = Number(canvas.dataset.progress);
         if (!t && times.length) return;
         times.push(performance.now());
-        if (capture) for (const percent of [0,30,60,100]) {
+        if (t >= .55 && !window.handoff) {
+          ctx.drawImage(canvas, -dx, -dy);
+          const actual = ctx.getImageData(0,0,size,size).data;
+          const delta = actual.reduce((sum,c,j) => sum + Math.abs(c-target[j]), 0);
+          window.handoff = { x, y, t, meanError:delta/(3*size*size) };
+        }
+        if (shots) for (const percent of first ? [0,30,55,60,100] : [55]) {
           if (t*100 >= percent && !frames[percent]) frames[percent] = canvas.toDataURL();
         }
         if (t === 1) observer.disconnect();
       });
       observer.observe(document.querySelector('.battle'), { subtree:true, attributes:true, attributeFilter:['data-progress'] });
-    }, !!shots && !i);
+    }, { id, shots:!!shots, first:!i });
     await page.locator('.samples button').nth(i).click();
     const canvas = page.locator('.battle canvas');
     await canvas.waitFor();
@@ -46,6 +70,9 @@ try {
     console.log(id, times.length, 'frames, median', dt[Math.floor(dt.length/2)].toFixed(2), 'ms, duration',
       Math.round(times.at(-1)-times[0]), 'ms,', await page.locator('.battle .chapter h2').innerText());
     assert.ok(times.length > 10);
+    const handoff = await page.evaluate(() => window.handoff);
+    console.log('Rider handoff', handoff);
+    assert.ok(handoff.t < .59 && handoff.meanError < 10, id + ' rider misaligned');
     for (const [percent, data] of Object.entries(frames)) {
       await writeFile(join(shots,id + '-' + percent + '.png'), Buffer.from(data.split(',')[1], 'base64'));
     }
