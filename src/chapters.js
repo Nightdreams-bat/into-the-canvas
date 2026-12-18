@@ -110,21 +110,13 @@ function fact(tag, copy, spot, historyId) {
   return node;
 }
 
-export function createChapters({ stage, spots, diorama, differences, markers, onClose, lookAround }) {
+// Shared by the painting tour and the battle and legacy chapters.
+export function createReader(stage, labels, visit, onClose) {
   const chapter = element('section', 'chapter');
   chapter.hidden = true;
   const heading = element('div', 'chapter-heading');
   const prose = element('div', 'chapter-prose');
   prose.setAttribute('aria-live', 'polite');
-  const closer = element('button', 'closer');
-  const wipe = element('input');
-  wipe.type = 'range';
-  wipe.value = 0;
-  wipe.setAttribute('aria-label', 'Painting vs Record');
-  const comparison = element('label', 'wipe');
-  comparison.append(element('span', '', 'Painted dawn'), wipe, element('span', '', 'Stormy night'));
-  chapter.append(heading, prose, closer, comparison);
-
   const nav = element('nav', 'chapters');
   nav.setAttribute('aria-label', 'Guided tour');
   const previous = element('button', '', '← Previous');
@@ -132,16 +124,53 @@ export function createChapters({ stage, spots, diorama, differences, markers, on
   const steps = element('div', 'chapter-steps');
   const stop = element('button', 'whole', 'Whole painting ×');
   nav.append(previous, steps, next);
+  chapter.append(heading, prose);
   stage.append(chapter, nav, stop);
-  let index = -1;
-  let detail = false;
-  const buttons = spots.map((spot, i) => {
+  const buttons = labels.map((label, i) => {
     const button = element('button', '', toRoman(i + 1));
-    button.setAttribute('aria-label', 'Chapter ' + toRoman(i + 1) + ', ' + spot.label);
+    button.setAttribute('aria-label', 'Chapter ' + toRoman(i + 1) + ', ' + label);
     button.onclick = () => visit(i);
     steps.append(button);
     return button;
   });
+
+  stop.onclick = onClose;
+  function show(i, title, source, left, action, advance) {
+    stage.classList.add('in-story');
+    chapter.hidden = false;
+    chapter.classList.toggle('on-left', left);
+    chapter.scrollTop = 0;
+    const name = element('h2', '', title);
+    name.dataset.source = source;
+    heading.replaceChildren(element('div', 'chapter-label', 'Chapter ' + toRoman(i + 1)), name);
+    buttons.forEach((button, n) => {
+      button.setAttribute('aria-current', n === i ? 'step' : 'false');
+    });
+    steps.style.setProperty('--progress', (i + 1) / labels.length * 100 + '%');
+    previous.disabled = !i;
+    previous.onclick = () => visit(i - 1);
+    next.textContent = action;
+    next.onclick = advance;
+    if (!nav.contains(document.activeElement) || document.activeElement.disabled) {
+      buttons[i].focus({ preventScroll: true });
+    }
+  }
+
+  return { chapter, prose, show, stop, next, previous };
+}
+
+export function createChapters({ stage, spots, diorama, differences, markers, onClose, lookAround }) {
+  const { chapter, prose, show, next } = createReader(stage, spots.map(spot => spot.label), visit, onClose);
+  let index = -1;
+  let detail = false;
+  const closer = element('button', 'closer');
+  const wipe = element('input');
+  wipe.type = 'range';
+  wipe.value = 0;
+  wipe.setAttribute('aria-label', 'Painting vs Record');
+  const comparison = element('label', 'wipe');
+  comparison.append(element('span', '', 'Painted dawn'), wipe, element('span', '', 'Stormy night'));
+  chapter.append(closer, comparison);
 
   function renderText() {
     const spot = spots[index];
@@ -178,23 +207,13 @@ export function createChapters({ stage, spots, diorama, differences, markers, on
     index = i;
     const spot = spots[i];
     const story = chapters[spot.id];
-    stage.classList.add('in-story');
-    chapter.hidden = false;
-    chapter.classList.toggle('on-left', spot.x >= .5);
-    heading.replaceChildren(element('div', 'chapter-label', 'Chapter ' + toRoman(i + 1)),
-      fact('h2', story.title, spot, story.titleSource));
+    const last = i === spots.length - 1;
+    const source = story.titleSource ? '11417-history.json#' + story.titleSource : '11417-scene.json#' + spot.id;
+    show(i, story.title, source, spot.x >= .5, last ? 'Step into the boat →' : 'Next →',
+      last ? lookAround : () => visit(i + 1));
     markers.setEnabled([]);
-    buttons.forEach((button, n) => {
-      button.setAttribute('aria-current', n === i ? 'step' : 'false');
-    });
-    steps.style.setProperty('--progress', (i + 1) / spots.length * 100 + '%');
-    previous.disabled = !i;
-    next.textContent = i === spots.length - 1 ? 'Step into the boat →' : 'Next →';
     detail = false;
     illuminate();
-    if (!nav.contains(document.activeElement) || document.activeElement.disabled) {
-      buttons[i].focus({ preventScroll: true });
-    }
   }
 
   closer.onclick = () => { detail = !detail; illuminate(); };
@@ -202,9 +221,6 @@ export function createChapters({ stage, spots, diorama, differences, markers, on
     diorama.setWipe(wipe.valueAsNumber / 100);
     if ((wipe.valueAsNumber === 100) !== Boolean(prose.querySelector('blockquote'))) renderText();
   };
-  stop.onclick = onClose;
-  previous.onclick = () => visit(index - 1);
-  next.onclick = () => index === spots.length - 1 ? lookAround() : visit(index + 1);
   window.addEventListener('keydown', event => {
     if (index < 0 || event.target === wipe || document.querySelector('dialog[open]')) return;
     if (event.key === 'ArrowRight') next.click();

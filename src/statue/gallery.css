@@ -1,0 +1,117 @@
+.intro .intro-statue {
+  color: #ffdfa3;
+  padding-inline: 15px;
+  border: 1px solid #eac37f99;
+  background: #24170c66;
+}
+.intro .intro-statue:hover { background: #291a0d; }
+@media (min-width:801px) and (max-width:1120px) {
+  .intro header { gap: 1.4vw; font-size: 1.2vw; }
+  .intro h1 { font-size: 1.45vw; }
+}
+@media (max-width:800px) {
+  .intro header .intro-statue { grid-area: 3/1/4/3; justify-self: center; }
+}
+@media (max-width:800px) and (max-height:520px) and (orientation: landscape) {
+  .intro header { font-size: 1.2vw; gap: 1.2vw; }
+  .intro .intro-statue { padding-inline: 5px; }
+}
+.statues, .attribution {
+  background: radial-gradient(ellipse at 50% 25%, #443325, #1d1712 64%, #100d0b);
+  color: #fff1d7;
+  font: 20px/1.35 var(--folio-body);
+  border: 0;
+}
+.statues { width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; }
+.statues::backdrop, .attribution::backdrop { background:#0e0906e8; }
+.statues button { cursor:pointer; }
+.statue-bar, .battle-heading {
+  position:absolute; z-index:6; inset:0 3vw auto; display:flex; align-items:center;
+  gap:2vw; height:64px; text-shadow:0 1px 5px #000;
+}
+.statue-bar button, .statues .resume, .attribution button {
+  background:none; border:none; font:inherit; color:#f5dcad; padding:10px 0;
+  text-shadow:inherit;
+}
+.statue-bar button:first-child { margin-right:auto; }
+.statues.playing .statue-bar { opacity:0; }
+.statues.playing .statue-bar:is(:hover,:focus-within) { opacity:1; }
+.attribution { max-width:min(90%,620px); border:1px solid #98754c; padding:30px; }
+.attribution button { float:right; }
+.attribution a { color:#f5cf8c; }
+.selection { margin: max(72px,10vh) auto 28px; width:min(92vw,1050px); text-align:center; }
+.selection h2, .attribution h2 { font:500 clamp(38px,5vw,76px)/1 var(--folio-display); margin:0 0 .45em; letter-spacing:-.04em; }
+.selection > p { color:#efce87; }
+.samples { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5vw; }
+.samples button { position:relative; padding:0; border:1px solid #c69f69; background:#22180e; color:inherit; font:inherit; }
+.samples img { width:100%; height:clamp(170px,35vh,360px); object-fit:cover; object-position:50% 20%; display:block; filter:sepia(.44) saturate(.62); }
+.samples span {
+  position:absolute; inset:auto 0 0; padding:55px 6px 15px;
+  background:linear-gradient(transparent,#100a05ee 70%); font-size:clamp(18px,1.8vw,26px);
+}
+.samples button:hover img { filter:none; }
+.samples button:hover { border-color:#ffe3a9; }
+.selection .sc-view:has(video[hidden]) { display:none; }
+.selection:has(video:not([hidden])) .samples { display:none; }
+.selection .sc-view { margin-top:1em; }
+.selection .sc-actions { margin-top:4vh; }
+.selection .sc-actions button { font:500 15px var(--folio-caps); border-radius:0; background:#20160e; color:#f6d79d; }
+.selection .sc-actions .sc-open, .selection .sc-actions .sc-shutter { background:#f6d79d; color:#21160c; }
+.selection .statue-capture [role=status] { font:18px var(--folio-body); }
+.identifying { width:min(90%,32ch); margin:14vh auto 0; text-align:center; font:500 clamp(22px,3vw,32px) var(--folio-display); }
+.identifying canvas { max-width:100%; max-height:46svh; filter:grayscale(1); }
+.battle, .battle canvas, .battle-light, .battle-art { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; }
+.battle { background:#0d0805; }
+.battle .battle-art { inset:0 auto auto 0; height:auto; transform-origin:0 0; }
+.battle-light {
+  background:radial-gradient(ellipse 32vw 56vh at var(--origin), transparent 16%, #10080255 66%, #0c0806e8),
+    linear-gradient(#0b0704b0,transparent 23% 75%,#0b0704dd);
+  pointer-events:none;
+}
+.battle-heading { inset:auto auto 13vh 5vw; height:auto; flex-direction:column; align-items:start; gap:0; }
+.battle-heading strong { font:500 clamp(30px,3vw,54px) var(--folio-display); }
+.battle-heading span { color:#f4d396; }
+.statues .battle .whole { top:64px; right:3vw; color:#f5dcad; font-size:19px; padding-right:0; }
+.battle .chapter { max-height:72vh; width:38vw; overflow:auto; scrollbar-color:#c49c64 transparent; }
+.battle .chapter-prose a { font-size:16px; }
+.battle .chapter-prose p a { display:inline; }
+.battle .chapter-prose blockquote { margin-top:.6em; }
+.battle .chapters { z-index:4; }
+.battle.exploring .battle-art { touch-action:none; cursor:move; transition-duration:.35s; }
+.battle.exploring .battle-light { background:linear-gradient(#0b0704d0,transparent 20% 75%,#0b0704d0); }
+.battle.exploring .battle-heading { bottom:4vh; pointer-events:none; }
+.battle .resume { position:absolute; bottom:4vh; right:4vw; text-shadow:0 1px 4px #000; }
+@media (min-width:1100px) and (min-height:680px) {
+  .battle .chapter h2 { font-size:72px; }
+  .battle .chapter-prose { font-size:26.9px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .battle-light, .battle-heading { animation: battle-in .9s both; }
+  .battle-art { transition:transform 1.25s ease-in-out; }
+  @keyframes battle-in { from { opacity:0; } }
+}
+@media (max-width:760px) {
+  .statue-bar { font-size:16px; height:52px; gap:3vw; }
+  .selection { margin-top:60px; }
+  .samples { grid-template-columns:repeat(2,1fr); gap:10px; }
+  .samples img { height:clamp(130px,23svh,240px); }
+  .samples span { padding-bottom:7px; }
+  .selection .sc-actions { margin:18px auto 10px; }
+  .selection .sc-actions button { font-size:13px; padding:12px; }
+}
+@media (orientation:portrait) {
+  .battle .chapter { inset:43% 6vw 94px; width:auto; }
+  .battle-heading { inset: auto 5vw 58%; }
+  .battle-heading span { font-size:16px; }
+  .battle-light { background:linear-gradient(#0a0503bf,transparent 15% 23%,#0c0806e8 44%,#0a0604); }
+  .battle.exploring .battle-heading { bottom:12vh; }
+  .battle .chapter-steps { width:100%; }
+  .battle .chapter-steps button { flex:1; }
+}
+@media (max-height:625px) and (orientation:landscape) {
+  .statue-bar { height:38px; font-size:16px; }
+  .statues .battle .whole { top:31px; font-size:16px; }
+  .battle .chapter { top:53%; max-height:58vh; }
+  .battle-heading { font-size:14px; }
+  .battle-heading strong { font-size:23px; }
+}

@@ -72,7 +72,8 @@ function cover(scale, source, aspect, flip = false) {
  * play() queues while loading. Await ready for worker timings or to catch load errors.
  * setProgress() seeks over the entire timeline and pauses playback.
  * options: stoneToLife, pushIn (true or zoom increment), slope, edgeColor,
- * onProgress(t), debugMask. duration in seconds includes optional 0.8s lead-in.
+ * portrait: { depth: canvas or image, heart: normalized top-left point } aligns
+ * a statue with the battle origin. onProgress(t), debugMask.
  */
 export function createWorldReveal({ THREE, renderer, from, to, depth, origin, seedMask, options = {} }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,6 +83,7 @@ export function createWorldReveal({ THREE, renderer, from, to, depth, origin, se
   let frame, loaded = false, generation = 0, progress = 0, duration = 3.5;
   let geometry, material, scene, camera, inputs, field;
   const life = !reduced && seedMask && options.stoneToLife;
+  const portrait = options.portrait;
   function texture(input) {
     if (input.isTexture) return input;
     const tex = new THREE.Texture(input);
@@ -102,9 +104,15 @@ export function createWorldReveal({ THREE, renderer, from, to, depth, origin, se
     cover(u.uToScale.value, inputs[1].image, aspect, to instanceof ImageBitmap);
     cover(u.uFieldScale.value, field.sourceSize, aspect);
     u.uAspect.value = aspect;
+    if (portrait) {
+      u.uPhotoAspect.value = inputs[0].image.width / inputs[0].image.height;
+      u.uTime.value = progress;
+    }
     const start = life && field.bottom > field.top ? Math.min(0.8 / duration, .95) : 0;
     u.uLife.value = start ? Math.min(progress / start, 1) : -1;
-    u.uProgress.value = Math.max(0, (progress - start) / (1 - start));
+    u.uProgress.value = portrait && !reduced
+      ? THREE.MathUtils.smoothstep(progress, .39, 1)
+      : Math.max(0, (progress - start) / (1 - start));
     renderer.render(scene, camera);
     options.onProgress?.(progress);
   }
@@ -124,7 +132,12 @@ export function createWorldReveal({ THREE, renderer, from, to, depth, origin, se
       dist.needsUpdate = true;
       owned.push(dist, noise);
     }
+    const relief = portrait && !reduced ? texture(portrait.depth) : null;
+    if (relief) relief.colorSpace = THREE.NoColorSpace;
     const values = {
+      uPortrait: !!portrait, uRelief: relief, uPhotoAspect: 1, uTime: 0,
+      uOrigin: new THREE.Vector2(origin?.x ?? .5, origin?.y ?? .5),
+      uHeart: new THREE.Vector2(portrait?.heart.x, portrait?.heart.y),
       uFrom: inputs[0], uTo: inputs[1], uDist: dist, uNoise: noise,
       uFromScale: new THREE.Vector2(), uToScale: new THREE.Vector2(), uFieldScale: new THREE.Vector2(),
       uBounds: new THREE.Vector2(field.top, field.bottom),

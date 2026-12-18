@@ -12,6 +12,7 @@ import { createUploadFlow } from './upload/index.js';
 import { prepareDepth } from './upload/estimate-depth.js';
 import './theme/renaissance.css';
 import './ui.css';
+import { openStatues } from './statue/gallery.js';
 
 function button(label, className = '') {
   const node = element('button', 'button ' + className, label);
@@ -273,13 +274,13 @@ async function boot() {
   tourButton.onclick = startStory;
   realityButton.onclick = () => setReality(!reality);
   window.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || dialog.open) return;
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     if (reality) setReality(false);
     else closeStory();
   });
   const intro = createIntro({
     container: stage, painting: original.imageUrl, depth: original.depthUrl,
-    onBegin: startStory, onUpload: openUpload, onLookAround: lookAround,
+    onBegin: startStory, onUpload: openUpload, onLookAround: lookAround, onStatue: openStatues,
   });
   loading.remove();
   function preload() {

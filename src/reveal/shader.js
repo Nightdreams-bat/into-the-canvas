@@ -13,6 +13,10 @@ export const fragmentShader = /* glsl */ `
   uniform vec2 uFromScale, uToScale, uFieldScale, uBounds;
   uniform float uProgress, uLife, uAspect, uPush;
   uniform bool uReduced, uDebug;
+  uniform bool uPortrait;
+  uniform sampler2D uRelief;
+  uniform vec2 uOrigin, uHeart;
+  uniform float uPhotoAspect, uTime;
 
   // Ease the interpolation between neighboring texel centers to avoid
   // straight creases when the low-frequency warp is magnified.
@@ -34,15 +38,68 @@ export const fragmentShader = /* glsl */ `
     return f * 2. - 1.;
   }
 
+  // Use the photograph's depth for the cutout, keeping the terrain distance
+  // field independent so its advancing front follows the painted landscape.
+  vec3 awaken(vec2 xy, vec3 world) {
+    float move = smoothstep(.16, .55, uTime);
+    float fit = min(.96, 1.08*uAspect/uPhotoAspect);
+    vec2 anchor = mix(vec2(.5, .5 + (uHeart.y - .5) * fit), uOrigin, move);
+    float breath = sin(8. * uTime);
+    float size = mix(fit, .68, move);
+    vec2 q = (xy-anchor) * vec2(uAspect, 1.) / size;
+    vec2 coord = q / vec2(uPhotoAspect, 1.) + uHeart;
+    float depth = texture2D(uRelief, vec2(coord.x, 1.-coord.y)).r;
+    q *= 1. - .05 * depth * breath;
+    q.y += .011 * breath * depth;
+    coord = q / vec2(uPhotoAspect, 1.) + uHeart;
+    vec2 src = vec2(coord.x, 1.-coord.y);
+    vec2 edge = min(src, 1.-src);
+    float figure = smoothstep(.19,.42,texture2D(uRelief, src).r)
+      * smoothstep(0.,.04,min(edge.x,edge.y)) * smoothstep(0.,.13,src.y);
+    vec3 photo = texture2D(uFrom, src).rgb;
+    float light = dot(photo, vec3(.213,.715,.072));
+    vec2 grain = fbm(q * vec2(.15,.31));
+    float dist = length(q) + grain.x*.097;
+    float wave = smoothstep(.025,.485,uTime)*1.06 - .12 - dist;
+    float hot = smoothstep(-.032,.04,wave);
+    float rim = exp(-abs(wave)*56.);
+    float cracks = exp(-abs(grain.y)*41.) * exp(-abs(wave)*6.) * smoothstep(.02,.12,uTime);
+    vec3 stone = vec3(.78,.89,1.) * (light*1.35+.026);
+    // Glaze the highlights with ochre over deep umber shadows.
+    float value = pow(light,.65) * (1. + grain.y*.28);
+    vec3 oil = vec3(.07,.016,.005) + value * vec3(1.48,.67,.24)
+      + smoothstep(.42,.91,value)*vec3(.50,.63,.64);
+    float coat = 1.-smoothstep(.06,.17,length(q*vec2(1.25, .75)+grain*.022));
+    oil = mix(oil,vec3(.008,.015,.04)+vec3(.47,.79,1.14)*value,coat);
+    vec3 statue = mix(stone,oil,hot) + uEdgeColor*(rim*1.35 + cracks*1.25);
+    float mist = dot(world,vec3(.21,.72,.07));
+    vec3 air = mix(vec3(.58,.73,.96),vec3(1.,.51,.19),smoothstep(-.26,.24,wave));
+    vec3 backdrop = air * (.008 + mist*.085 + .12*exp(-dot(q,q)*4.));
+    vec3 portrait = mix(backdrop,statue,figure*(1.-smoothstep(.415,.62,uTime)));
+    float melt = smoothstep(.36,.55,uTime) * (1.-smoothstep(.04,.31,length(q)));
+    return mix(portrait,world,melt);
+  }
+
   void main() {
     float t = uProgress;
     vec2 screen = (vUv - .5) / (1. + uPush * smoothstep(0., 1., t));
     vec2 uv = screen * uToScale + .5;
+    vec2 xy = vec2(vUv.x, 1.-vUv.y);
+    if (uPortrait) {
+      uv += (vec2(uOrigin.x,1.-uOrigin.y)-.5)*(1.-uToScale);
+      // Pull back from the rider until even an ultrawide canvas fits.
+      float pull = uReduced ? 0. : smoothstep(.59,.96,uTime);
+      uv = mix(uv, screen * uToScale / min(uToScale.x,uToScale.y) + .5, pull);
+    }
     vec3 old = texture2D(uFrom, screen * uFromScale + .5).rgb;
     vec3 paint = texture2D(uTo, uv).rgb;
     vec3 color = mix(old, paint, t);
     if (!uReduced) {
       vec2 map = vec2(screen.x, -screen.y) * uFieldScale + .5;
+      if (uPortrait) {
+        map = vec2(uv.x,1.-uv.y);
+        old = awaken(xy,paint);
+      }
       vec3 field = texture2D(uDist, map).rgb;
       float d = dot(field.rg, vec2(256., 1.) / 257.);
       vec2 p = screen * vec2(uAspect, 1.);
@@ -78,6 +135,9 @@ export const fragmentShader = /* glsl */ `
       color = mix(old, paint, mix(bleed, 1., mask));
       color += uEdgeColor * (.86 * line + .28 * halo);
       if (uDebug) color = vec3(mask);
+    }
+    if (uPortrait && (any(lessThan(uv,vec2(0.))) || any(greaterThan(uv,vec2(1.))))) {
+      color = vec3(.004,.0025,.0015);
     }
     gl_FragColor = vec4(color, 1.);
     #include <colorspace_fragment>
