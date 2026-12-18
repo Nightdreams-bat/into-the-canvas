@@ -19,8 +19,8 @@
     "depth": "battle-depth.webp",
     "panorama": null,
     "origin": {
-      "x": 0.33,
-      "y": 0.43
+      "x": 0.28,
+      "y": 0.29
     }
   },
   "chapters": [
@@ -69,7 +69,7 @@
     },
     {
       "id": "departure",
-      "title": "The next morning",
+      "title": "The next day",
       "hook": "Would the English stay?",
       "beats": [
         "On May 8, the English withdrew.",

@@ -38,3 +38,23 @@
 - Plausible. Gray coat and black bicorne on horseback, dark blue French coats with white straps, dark hats, early imperial lozenge standards, guns on wooden wheels, cold brown fields.
 - Artistic. Light through cloud, pale horse, exact placement of batteries and thousands of figures. The view compresses the command post and the climb into a single moment.
 - Checks against overstatement. The Army article opens with “21 November 1806”, inconsistent with the dated Fondation timeline. Use it for tactics only. The timeline confirms “significantly weakened the centre”, so the heights are never called empty. Napoleon’s proclamation is evidence for his words only. No troop totals or drowning counts taken from it.
+
+## Delivery checks
+
+Selected the first of two variants. The still horse separates Napoleon from the marching column, and the distant flags are closer to the lozenge pattern than the second version’s striped flags. The tiny uniforms and standards are interpretive. The torso is at (0.26, 0.31).
+
+9 live HTML sources, 27 of 27 excerpts matched, 0 items dropped. Six chapters and three verified legacies passed the contract check. Image 820,940 bytes, depth 146,526 bytes. Both files are 2560 × 1097 WebP, enlarged from the generated scene. Depth Anything V2 Small ran locally on CPU. Nearer areas are lighter.
+
+Visual review at display size and on the foreground detail
+
+| Check | Pass |
+| --- | --- |
+| Period broadly consistent with plan | Yes |
+| Leader immediately readable | Yes |
+| Eye travels from rider to battle | Yes |
+| Hands free of visible artifacts | Yes |
+| Faces free of visible artifacts | Yes |
+| Horses free of visible artifacts | Yes |
+| Flags free of visible artifacts | Yes |
+
+Distant troops are painted as masses. Individual details there cannot all be resolved. No repair pass was needed.

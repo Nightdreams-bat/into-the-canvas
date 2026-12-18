@@ -16,7 +16,7 @@
 
 - Les Tourelles — What happened two days later? On May 7, Joan’s troops took the fort. [Source](https://www.orleans.fr/fetes-de-jeanne-d-arc/presentation) “Le 7 mai, ses troupes prennent le fort des Tourelles”
 
-- The next morning — Would the English stay? On May 8, the English withdrew. The siege was over. [Source](https://www.orleans.fr/fetes-de-jeanne-d-arc/presentation) “dès le lendemain, le 8 mai, les Anglais quittent la ville. Orléans est délivrée.”
+- The next day — Would the English stay? On May 8, the English withdrew. The siege was over. [Source](https://www.orleans.fr/fetes-de-jeanne-d-arc/presentation) “dès le lendemain, le 8 mai, les Anglais quittent la ville. Orléans est délivrée.”
 
 ## What changed
 
@@ -32,5 +32,25 @@
 
 - Documented. Loire setting (“nestled along the Loire”, [Loire Valley](https://www.loirevalley-france.co.uk/discover/strolling-around-our-cities-and-villages/orleans-the-river-city/)), fortified city and May 7 assault as above. Period equipment includes “plate armour, early artillery” ([Royal Armouries](https://royalarmouries.org/objects-and-stories/stories/the-hundred-years-war-1337-1453)). The municipal [illustrated guide, siege map and military colours](https://www.orleans-metropole.fr/fileadmin/orleans/MEDIA/kiosque/ville_art_histoire/vdh_jeannedarc_GB.pdf#page=7) gives “three fleurs de lys on a blue background” for royal devices. This PDF informs the art only.
 - Plausible. Seen from the south toward the bridge fort, armored men on foot, crossbows, polearms, simple bombards, mounted reserves, blue royal flags.
-- Artistic. Late afternoon storm light, broken clouds, broad river reflections, massed ranks in the thousands, simplified pale standard. Joan rides to echo the statue. No claim she fought mounted at the fort.
+- Artistic. French flags on the towers anticipate the outcome. Late afternoon storm light, broken clouds, broad river reflections, massed ranks in the thousands, simplified pale standard. Joan rides to echo the statue. No claim she fought mounted at the fort.
 - Checks against overstatement. Pasquerel recalled the letter later. Only the demand is quoted, with delivery taken from the editor’s context. The municipal chronology distinguishes seizure on May 7 from withdrawal on May 8. The Royal Armouries credits intervening surrenders on the road to Reims, so the crown is not presented as an immediate result.
+
+## Delivery checks
+
+Selected the second of two variants. The raised hoof and line of helmets lead into the assault, and the lit profile stands out against darker clouds. The first variant has a quieter skyline but a less distinct charge. The torso is at (0.28, 0.29).
+
+5 live HTML sources, 17 of 17 excerpts matched, 0 items dropped. The separate art reference PDF is outside the HTML check. Five chapters and three verified legacies passed the contract check. Image 948,022 bytes, depth 214,476 bytes. Both files are 2560 × 1097 WebP, enlarged from the generated scene. Depth Anything V2 Small ran locally on CPU. Nearer areas are lighter.
+
+Visual review at display size and on the foreground detail
+
+| Check | Pass |
+| --- | --- |
+| Period broadly consistent with plan | Yes |
+| Leader immediately readable | Yes |
+| Eye travels from rider to battle | Yes |
+| Hands free of visible artifacts | Yes |
+| Faces free of visible artifacts | Yes |
+| Horses free of visible artifacts | Yes |
+| Flags free of visible artifacts | Yes |
+
+Distant troops are painted as masses. Individual details there cannot all be resolved. No repair pass was needed.
