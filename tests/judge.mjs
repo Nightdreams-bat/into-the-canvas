@@ -72,6 +72,18 @@ try {
     }));
   }
 
+  async function checkPanorama(button, name) {
+    await button.click();
+    const view = page.locator('.look-around');
+    await view.locator('.look-pin:visible').first().waitFor();
+    const caption = await view.locator('footer').innerText();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Escape');
+    await view.waitFor({ state: 'hidden' });
+    check('Look around via ' + name, caption.includes('imagined from the historical record') &&
+      await page.locator('.look-button').isVisible() && !await page.locator('.chapter').isVisible());
+  }
+
   await mkdir('tests/shots', { recursive: true });
   await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Step inside' }).click();
@@ -109,6 +121,7 @@ try {
   check('Source links match verified claims', verified && allowed.size === new Set(shown.map(link => link.key)).size,
     shown.length + ' rendered, ' + allowed.size + ' verified');
 
+  await checkPanorama(page.locator('.look-button'), 'Reality');
   await page.getByRole('button', { name: 'Show Painting' }).click();
   await page.mouse.move(640, 360);
   await page.waitForTimeout(2800);
@@ -249,7 +262,10 @@ try {
     check('Verified fact references ' + width, steps.every(s => s.linked), steps.length + ' steps');
     await page.keyboard.press('ArrowLeft');
     await page.locator('.chapter-steps button').nth(6).and(page.locator('[aria-current=step]')).waitFor();
-    await page.keyboard.press('Escape');
+    if (!mobile) {
+      await page.keyboard.press('ArrowRight');
+      await checkPanorama(page.getByRole('button', {name:'Step into the boat'}), 'Chapter VIII');
+    } else await page.keyboard.press('Escape');
     await page.locator('.chapter').waitFor({state:'hidden'});
   }
   await page.setViewportSize({ width: 1280, height: 720 });

@@ -112,7 +112,7 @@ function readDepth(image) {
   return context.getImageData(0, 0, sample.width, sample.height).data;
 }
 
-export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {}, ...source }) {
+export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {}, galleryVisible = () => true, ...source }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, powerPreference: 'high-performance' });
   renderer.autoClear = false;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -335,12 +335,14 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
     camera.projectionMatrix.elements[8] = (centerX - shiftX) / halfWidth;
     camera.projectionMatrix.elements[9] = (centerY - shiftY) / halfHeight;
     reality.update(now, delta);
-    renderer.clear();
-    renderer.setViewport(viewport);
-    renderer.render(scene, camera);
-    renderer.setViewport(0, 0, size.x, size.y);
-    renderer.clearDepth();
-    renderer.render(gallery, frameCamera);
+    if (galleryVisible()) {
+      renderer.clear();
+      renderer.setViewport(viewport);
+      renderer.render(scene, camera);
+      renderer.setViewport(0, 0, size.x, size.y);
+      renderer.clearDepth();
+      renderer.render(gallery, frameCamera);
+    }
     onFrame({ renderer, scene, camera, reality: reality.value });
     raf = requestAnimationFrame(animate);
   }

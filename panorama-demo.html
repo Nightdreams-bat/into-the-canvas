@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Look around · Washington Crossing the Delaware</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+        background: #101211;
+        color: #fff4db;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #start {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #101211;
+      }
+      #start[hidden] {
+        display: none;
+      }
+      img {
+        width: min(95vw, 136vh);
+        outline: 1vw ridge #996e36;
+      }
+      #start button,
+      #night {
+        position: fixed;
+        cursor: pointer;
+        background: #161b1b;
+        color: inherit;
+        border: 1px solid #d5bb80;
+        font: 17px Georgia;
+        padding: 9px 14px;
+      }
+      #start button {
+        bottom: 16px;
+      }
+      #night {
+        z-index: 101;
+        top: 16px;
+        left: 16px;
+      }
+      @media (max-width: 600px) {
+        #night {
+          top: 60px;
+          left: auto;
+          right: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <div id="start">
+      <img src="/paintings/11417-hd.jpg" alt="Washington Crossing the Delaware" /><button>
+        Look around
+      </button>
+    </div>
+    <button id="night" hidden>Reality</button>
+    <script type="module">
+      import * as THREE from 'three';
+      import { createLookAround } from './src/panorama/index.js';
+      const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('canvas') });
+      const start = document.querySelector('#start'),
+        night = document.querySelector('#night');
+      function resize() {
+        renderer.setSize(innerWidth, innerHeight, false);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      const viewer = createLookAround({
+        THREE,
+        renderer,
+        onExit() {
+          start.hidden = false;
+          night.hidden = true;
+        },
+      });
+      start.querySelector('button').onclick = async () => {
+        await viewer.enter(new THREE.PerspectiveCamera(35));
+        start.hidden = true;
+        night.hidden = false;
+      };
+      night.onclick = () => {
+        const active = night.textContent === 'Reality';
+        viewer.setReality(Number(active));
+        night.textContent = active ? 'Painting' : 'Reality';
+      };
+    </script>
+  </body>
+</html>

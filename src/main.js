@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+import { createLookAround } from './panorama/index.js';
 import { createDiorama } from './diorama.js';
 import { mountHotspots } from './hotspots.js';
 import { createChapters } from './chapters.js';
@@ -71,13 +73,14 @@ async function boot() {
   const topbar = element('header', 'topbar');
   const controls = element('div', 'controls folio-controls');
   const tourButton = button('Start tour', 'button-quiet');
+  const lookButton = button('Look around', 'look-button');
   const realityButton = button('Show Reality', 'button-toggle');
   realityButton.setAttribute('aria-pressed', 'false');
   const uploadLabel = 'Bring your own painting';
   const titleUpload = button(uploadLabel, 'title-upload');
   const headerUpload = button(uploadLabel, 'header-upload');
   titleScreen.querySelector('.folio-title-copy').append(titleUpload);
-  controls.append(headerUpload, tourButton, realityButton);
+  controls.append(headerUpload, tourButton, lookButton, realityButton);
   topbar.append(element('div', 'brand', 'Into the Canvas'), controls);
   const panel = element('section', 'reality-panel folio-paper');
   panel.hidden = true;
@@ -104,15 +107,50 @@ async function boot() {
     imageUrl: meta.originalURL ? '/paintings/11417-hd.jpg' : '/paintings/11417.jpg',
     depthUrl: '/paintings/11417-depth.png',
   };
-  let markers;
+  let markers, panorama, galleryCamera;
+  let looking = false;
   let curated = true;
   const diorama = await createDiorama({
     canvas,
     createGiltFrame,
     ...original,
-    onFrame: () => { if (curated) markers?.update(); },
+    galleryVisible: () => !stage.classList.contains('is-looking'),
+    onFrame: ({ renderer, camera, reality }) => {
+      if (curated && !looking) markers?.update();
+      galleryCamera = camera;
+      panorama ??= createLookAround({ THREE, renderer, manual: true, onExit: returnToGallery });
+      panorama.setReality(reality);
+      panorama.render();
+    },
   });
   let reality = false;
+  function returnToGallery() {
+    looking = false;
+    stage.inert = false;
+    stage.classList.remove('is-looking');
+    if (curated) lookButton.focus({ preventScroll: true });
+  }
+  async function lookAround() {
+    if (!curated || looking) return;
+    if (!stage.classList.contains('is-entered')) enter();
+    chapters.close();
+    looking = true;
+    stage.inert = true;
+    try {
+      await panorama.enter(galleryCamera);
+      stage.classList.add('is-looking');
+    } catch {
+      returnToGallery();
+      modelStatus.textContent = 'Could not load the surrounding view. Try Look around again.';
+    }
+  }
+  lookButton.onclick = lookAround;
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) return;
+    panorama?.dispose();
+    diorama.dispose();
+  });
+
   function closeStory() {
     chapters.close();
     if (curated && !reality) tourButton.focus({ preventScroll: true });
@@ -141,7 +179,7 @@ async function boot() {
   }
 
   markers = mountHotspots({ container: stage, hotspots: spots, diorama, onSelect: selectSpot });
-  const chapters = createChapters({ stage, spots, diorama, differences, markers, onClose: closeStory });
+  const chapters = createChapters({ stage, spots, diorama, differences, markers, onClose: closeStory, lookAround });
   const index = element('nav', 'detail-index');
   index.setAttribute('aria-label', 'Painting details');
   for (const spot of spots) {
@@ -204,7 +242,7 @@ async function boot() {
     if (!await diorama.loadPainting(source)) return;
     curated = source === original;
     stage.classList.toggle('is-upload', !curated);
-    index.hidden = !curated;
+    index.hidden = lookButton.hidden = !curated;
     credit.hidden = !curated;
     uploadNote.hidden = curated;
     canvas.setAttribute('aria-label', curated ? meta.title : 'Your painting');
@@ -213,6 +251,7 @@ async function boot() {
   }
   function openUpload() {
     if (dialog.open) return;
+    if (looking) panorama.exit();
     dialog.showModal();
   }
   function modelReady({ device, dtype }) {

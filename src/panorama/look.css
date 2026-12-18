@@ -1,0 +1,120 @@
+.look-around {
+  position: fixed;
+  z-index: 100;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  color: #fff6de;
+  font:
+    17px/1.35 'EB Garamond',
+    Georgia,
+    serif;
+  user-select: none;
+}
+.look-around :focus-visible {
+  outline: 3px solid ivory;
+  outline-offset: 3px;
+}
+.look-around:active {
+  cursor: grabbing;
+}
+.look-around button,
+.look-around article {
+  color: inherit;
+  font: inherit;
+  background: #171c1cec;
+  border: 1px solid #d5bb80;
+  box-shadow: 0 3px 14px #130e0866;
+  border-radius: 3px;
+}
+.look-around button {
+  cursor: pointer;
+  padding: 7px 14px;
+  min-height: 40px;
+}
+.look-around button:hover {
+  background: #43351f;
+}
+.look-around nav {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+.look-around .look-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  border-radius: 30px;
+  font-size: 16px;
+}
+.look-around .look-pin::before {
+  content: '✧';
+  color: #ffdc95;
+  margin-right: 8px;
+}
+.look-around footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 46px 20px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #080f12e6);
+  pointer-events: none;
+  text-shadow: 0 1px 4px #000;
+}
+.look-around small {
+  display: block;
+  color: #ffdf9e;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font:
+    12px/1.7 system-ui,
+    sans-serif;
+}
+.look-around article {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 78px);
+  width: 340px;
+  padding: 24px;
+  cursor: auto;
+  user-select: text;
+  max-height: 55%;
+  overflow: auto;
+  touch-action: pan-y;
+}
+.look-around h2 {
+  margin: 6px 0;
+  font:
+    normal 28px Georgia,
+    serif;
+}
+.look-around article button {
+  float: right;
+}
+.look-around a {
+  color: #ffdc95;
+}
+.look-around .look-mat {
+  position: absolute;
+  pointer-events: none;
+  box-shadow: 0 0 0 200vmax #101211;
+}
+.look-around [hidden] {
+  display: none;
+}
+@media (max-width: 600px) {
+  .look-around footer {
+    font-size: 15px;
+  }
+  .look-around nav {
+    top: 8px;
+    right: 8px;
+  }
+}

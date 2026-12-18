@@ -110,7 +110,7 @@ function fact(tag, copy, spot, historyId) {
   return node;
 }
 
-export function createChapters({ stage, spots, diorama, differences, markers, onClose }) {
+export function createChapters({ stage, spots, diorama, differences, markers, onClose, lookAround }) {
   const chapter = element('section', 'chapter');
   chapter.hidden = true;
   const heading = element('div', 'chapter-heading');
@@ -189,7 +189,7 @@ export function createChapters({ stage, spots, diorama, differences, markers, on
     });
     steps.style.setProperty('--progress', (i + 1) / spots.length * 100 + '%');
     previous.disabled = !i;
-    next.textContent = i === spots.length - 1 ? 'Finish →' : 'Next →';
+    next.textContent = i === spots.length - 1 ? 'Step into the boat →' : 'Next →';
     detail = false;
     illuminate();
     if (!nav.contains(document.activeElement) || document.activeElement.disabled) {
@@ -204,10 +204,10 @@ export function createChapters({ stage, spots, diorama, differences, markers, on
   };
   stop.onclick = onClose;
   previous.onclick = () => visit(index - 1);
-  next.onclick = () => visit(index + 1);
+  next.onclick = () => index === spots.length - 1 ? lookAround() : visit(index + 1);
   window.addEventListener('keydown', event => {
     if (index < 0 || event.target === wipe || document.querySelector('dialog[open]')) return;
-    if (event.key === 'ArrowRight') visit(index + 1);
+    if (event.key === 'ArrowRight') next.click();
     if (event.key === 'ArrowLeft' && index > 0) visit(index - 1);
   });
   return {
