@@ -161,6 +161,67 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
   to { translate: 0 0; }
 }
 .detail-index { display: none; }
+.title-upload, .upload-note button {
+  color: inherit;
+  cursor: pointer;
+  font: 1.08rem var(--folio-body);
+  text-underline-offset: .23em;
+  text-decoration: underline;
+  background: transparent;
+  border: none;
+}
+.title-upload { margin: .8rem 0 0 1.15rem; padding: 6px 0; }
+.model-status {
+  position: absolute;
+  z-index: 9;
+  bottom: 9px;
+  right: 3vw;
+  color: #decba6;
+  font-size: .9rem;
+  pointer-events: none;
+}
+.stage:not(.is-entered) .model-status { bottom: 4.5%; right: 5vw; }
+.upload-dialog {
+  border: 5px double #846d44;
+  width: min(440px, 94vw);
+  padding: 28px;
+  color: var(--folio-ink);
+  font-size: 1.15rem;
+}
+.upload-dialog::backdrop { background: #100b07ad; }
+.upload-dialog h2 { font: 500 2rem/1 var(--folio-display); margin: 0 1rem .7em 0; }
+.upload-dialog p { margin: .7em 0; }
+.upload-dialog p:empty { display: none; }
+.upload-dialog [data-picker] { padding-block: 12px; border-block: 3px double var(--folio-rule); }
+.upload-dialog input { max-width: 100%; font: inherit; }
+.upload-dialog input::file-selector-button {
+  background: var(--folio-leaf);
+  padding: .5em .8em;
+  font: .85rem var(--folio-caps);
+  border: 3px double #81632b;
+  color: var(--folio-ink);
+  cursor: pointer;
+}
+.upload-dialog small { display: block; margin-top: 12px; }
+.upload-dialog progress { width: 100%; accent-color: var(--folio-lapis); }
+.upload-dialog [role=alert] { color: #86281d; }
+.is-upload .model-status { display: none; }
+.upload-note {
+  display: flex;
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 1.4em;
+  align-items: center;
+  width: max-content;
+  max-width: 94vw;
+  padding: 8px 18px;
+  font-size: 1rem;
+  border: 3px double var(--folio-rule);
+}
+.upload-note p { margin: 0; }
+.upload-note button { color: var(--folio-lapis); font-size: 1rem; }
 @media (orientation: portrait) {
   .stage .folio-title-page {
     align-content: center;
@@ -205,6 +266,17 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
   .brand { font-size: 1.42rem; }
   .controls button { font-size: .66rem; letter-spacing: .06em; padding-inline: .6em; }
   .credit-line { right: 3vw; font-size: .8rem; }
+  .stage .model-status { bottom: 29px; right: 3vw; font-size: .8rem; }
+  .stage:not(.is-entered) .model-status { bottom: 1.9%; right: 8vw; }
+  .stage:has(.tour-nav:not([hidden])) .model-status { display: none; }
+  .title-upload { display: block; margin: 12px 0 0; }
+  .upload-note { display: block; }
+  .upload-note button { padding: .4em 0 0; }
+}
+@media (max-width: 660px) {
+  .brand { display: none; }
+  .topbar { justify-content: center; }
+  .controls button { font-size: .64rem; letter-spacing: .03em; padding-inline: .5em; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .stage .folio-title-page { padding: 24px 8vw; }

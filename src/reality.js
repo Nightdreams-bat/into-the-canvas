@@ -53,11 +53,12 @@ export function createReality({ scene, material, reducedMotion = false }) {
     scene.add(particles);
   }
 
-  function setReality(enabled) {
+  function setReality(enabled, immediate = false) {
     startValue = value;
     target = enabled ? 1 : 0;
     transitionStart = performance.now();
-    transitioning = true;
+    transitioning = !immediate && target !== value;
+    if (immediate) value = target;
   }
 
   function update(now, delta) {

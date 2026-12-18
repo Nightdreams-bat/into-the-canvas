@@ -14,11 +14,17 @@ function infer(pixels, onProgress) {
     };
     worker.onmessage = ({ data }) => {
       if (data.error) reject(new Error(data.error));
-      else if (data.depth) resolve(data);
+      else if (data.depth || data.ready) resolve(data);
       else onProgress?.(data);
     };
     worker.postMessage({ pixels });
   });
+}
+
+export function prepareDepth(onProgress) {
+  const job = queue.then(() => infer(null, onProgress));
+  queue = job.catch(() => {});
+  return job;
 }
 
 function smooth(depth, guide) {
@@ -72,14 +78,14 @@ export function estimateDepth(bitmap, { onProgress } = {}) {
   const pixels = ctx.getImageData(0, 0, small.width, small.height);
   const width = bitmap.width, height = bitmap.height;
   const job = queue.then(async () => {
-    const { depth, device } = await infer(pixels, onProgress);
+    const { depth, device, dtype } = await infer(pixels, onProgress);
     smooth(depth, pixels.data);
     ctx.putImageData(depth, 0, 0);
     const depthCanvas = document.createElement('canvas');
     depthCanvas.width = width;
     depthCanvas.height = height;
     depthCanvas.getContext('2d').drawImage(small, 0, 0, width, height);
-    return { depthCanvas, ms: performance.now() - start, device };
+    return { depthCanvas, ms: performance.now() - start, device, dtype };
   });
   queue = job.catch(() => {});
   return job;

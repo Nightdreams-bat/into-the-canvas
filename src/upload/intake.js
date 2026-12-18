@@ -11,6 +11,7 @@ export function attachImageIntake(element, { onImage, onError, onStart }) {
   error.setAttribute('role', 'alert');
   element.append(input, error);
   let generation = 0;
+  element.closest('dialog')?.addEventListener('cancel', () => { generation++; }, options);
 
   async function accept(file) {
     const current = ++generation;
@@ -49,8 +50,10 @@ export function attachImageIntake(element, { onImage, onError, onStart }) {
     input.value = '';
     if (file) accept(file);
   }, options);
-  element.addEventListener('dragover', e => e.preventDefault(), options);
-  element.addEventListener('drop', e => {
+  element.ownerDocument.addEventListener('dragover', e => {
+    if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+  }, options);
+  element.ownerDocument.addEventListener('drop', e => {
     e.preventDefault();
     if (e.dataTransfer.files.length) accept(e.dataTransfer.files[0]);
   }, options);

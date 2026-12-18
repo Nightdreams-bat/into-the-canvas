@@ -6,11 +6,13 @@ env.allowLocalModels = false;
 env.backends.onnx.wasm.numThreads = 1;
 let model;
 let device;
+let dtype;
 
 async function prepare(nextDevice) {
   self.postMessage({ phase: 'preparing' });
+  dtype = nextDevice === 'webgpu' ? 'fp16' : 'q8';
   const result = await pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', {
-    device: nextDevice, dtype: nextDevice === 'webgpu' ? 'fp32' : 'q8',
+    device: nextDevice, dtype,
     progress_callback(event) {
       if (event.status === 'progress' && event.file.endsWith('.onnx')) {
         self.postMessage({ phase: 'preparing', percent: event.progress, bytes: event.total });
@@ -25,10 +27,14 @@ self.onmessage = async ({ data: { pixels } }) => {
   try {
     if (!model) {
       const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
-      if (adapter) {
+      if (adapter?.features.has('shader-f16')) {
         try { model = await prepare('webgpu'); } catch { /* Retry with CPU kernels. */ }
       }
       model ??= await prepare('wasm');
+    }
+    if (!pixels) {
+      self.postMessage({ ready: true, device, dtype });
+      return;
     }
     const image = new RawImage(pixels.data, pixels.width, pixels.height, 4).rgb();
     self.postMessage({ phase: 'estimating' });
@@ -49,7 +55,7 @@ self.onmessage = async ({ data: { pixels } }) => {
       rgba.data[i*4] = rgba.data[i*4+1] = rgba.data[i*4+2] = d;
       rgba.data[i*4+3] = 255;
     }
-    self.postMessage({ depth: rgba, device }, [rgba.data.buffer]);
+    self.postMessage({ depth: rgba, device, dtype }, [rgba.data.buffer]);
   } catch (error) {
     self.postMessage({ error: error.message || String(error) });
   }

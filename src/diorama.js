@@ -181,8 +181,10 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
     material.uniforms.uPainting.value = painting;
     material.uniforms.uDepth.value = depth;
     material.uniforms.uDepthTexel.value.set(1 / depth.image.width, 1 / depth.image.height);
+    reality.setReality(false, true);
     framing.set(0, 0, 0);
     resetFocus();
+    sidePanel = null;
     resize();
     return true;
   }
@@ -203,7 +205,7 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
     // Clip the moving canvas to the fixed inner lip of the physical frame.
     const portrait = h > w && !!depthPixels;
     const top = Math.min(64, h * 0.13);
-    const bottom = Math.min(40, h * 0.085);
+    const bottom = depthPixels ? Math.min(40, h * 0.085) : w < 760 ? 124 : 80;
     const availableWidth = Math.max(1, w - reserved);
     const scale = Math.min(Math.max(1, availableWidth - 24) / (width + 2 * rail), (h - top - bottom) / (height + 2 * rail));
     const vw = Math.max(1, Math.round(width * scale));
@@ -306,7 +308,8 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
       point.y *= scale;
     }
     point.project(camera);
-    const visible = point.z >= -1 && point.z <= 1 && Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1;
+    const visible = Math.abs(point.z) <= 1 && Math.abs(point.x) <= 1 - 20 / viewport.z &&
+      Math.abs(point.y) <= 1 - 20 / viewport.w;
     return {
       x: (viewport.x + (point.x * 0.5 + 0.5) * viewport.z) / size.x,
       y: 1 - (viewport.y + (point.y * 0.5 + 0.5) * viewport.w) / size.y,

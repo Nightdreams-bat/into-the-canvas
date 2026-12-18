@@ -62,11 +62,11 @@ try {
     assert.equal(message,'',errors.join('\n') || message);
     const elapsed=Date.now()-start;
     const stats=await page.evaluate(()=>{
-      const {depthCanvas,width,height,device,ms}=window.uploadResult;
+      const {depthCanvas,width,height,device,dtype,ms}=window.uploadResult;
       const ctx=depthCanvas.getContext('2d');
       const sample=(x,y)=>ctx.getImageData(x,y,1,1).data[0];
       return {width,height,depthWidth:depthCanvas.width,depthHeight:depthCanvas.height,
-        near:sample(width>>1,Math.floor(height*.625)),far:sample(width>>1,height>>3),device,ms};
+        near:sample(width>>1,Math.floor(height*.625)),far:sample(width>>1,height>>3),device,dtype,ms};
     });
     assert.equal(stats.width,stats.depthWidth);
     assert.equal(stats.height,stats.depthHeight);

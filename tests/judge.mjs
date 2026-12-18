@@ -63,14 +63,16 @@ try {
         }
         const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
         const variance = values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length;
-        resolve({ mean, variance, values, frameRight: (right + 1) * canvas.clientWidth / sample.width });
+        resolve({ mean, variance, values, frameAspect: (right - left) / (bottom - top),
+          frameRight: (right + 1) * canvas.clientWidth / sample.width });
       });
     }));
   }
 
   await mkdir('tests/shots', { recursive: true });
-  await page.goto(baseURL, { waitUntil: 'networkidle' });
+  await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Step inside' }).click();
+  const enteredAt = Date.now();
   await page.mouse.move(640, 360);
   await page.waitForTimeout(6300);
   const day = await pixels();
@@ -129,8 +131,37 @@ try {
   check('Both screenshots saved with the frame clear of the panel',
     dayShot.length > 0 && nightShot.length > 0 && !dayShot.equals(nightShot) && gap >= 24,
     gap.toFixed(1) + ' px clearance');
+  // Paste a portrait detail from the public-domain original. Its aspect ratio
+  // lets us check the actual WebGL output independently of the upload message.
+  await page.waitForTimeout(Math.max(0, 30000 - (Date.now() - enteredAt)));
+  const started = Date.now();
+  await page.evaluate(async () => {
+    const image = new Image();
+    image.src = '/paintings/11417-hd.jpg';
+    await image.decode();
+    const crop = document.createElement('canvas');
+    crop.width = 700;
+    crop.height = 840;
+    crop.getContext('2d').drawImage(image, 548, 105, 700, 840, 0, 0, 700, 840);
+    const blob = await new Promise(resolve => crop.toBlob(resolve));
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(new File([blob], 'portrait.png', { type: 'image/png' }));
+    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData }));
+  });
+  await page.waitForFunction(() => document.querySelector('.is-upload') ||
+    document.querySelector('.upload-dialog [role=alert]')?.textContent, null, { timeout: 120000 });
+  const uploadMs = Date.now() - started;
+  const uploaded = await pixels();
+  const upload = await page.locator('.model-status').evaluate(node => ({ ...node.dataset }));
+  const uploadError = await page.locator('.upload-dialog [role=alert]').textContent();
+  const hidden = await page.locator('.hotspot:visible, .reality-panel:visible, .button-quiet:visible').count() === 0;
+  await page.screenshot({ path: 'tests/shots/upload-app.png' });
+  check('Paste switches to a local 3D portrait within 5 seconds', !uploadError && hidden &&
+    uploaded.frameAspect < 1 && uploaded.variance > 90 && uploadMs <= 5000,
+    uploadError || [upload.device, upload.dtype, uploadMs + ' ms'].join(' '));
   check('Page ran without console errors', errors.length === 0, errors.join(' | '));
-  const result = { checked_at: new Date().toISOString(), checks, frame_time_ms: median, kept: report.kept, dropped: report.dropped };
+  const result = { checked_at: new Date().toISOString(), checks, frame_time_ms: median,
+    upload: { ...upload, ms: uploadMs }, kept: report.kept, dropped: report.dropped };
   await writeFile('tests/judge-results.json', JSON.stringify(result, null, 2) + '\n');
   if (checks.some(c => !c.pass)) process.exitCode = 1;
 } finally {

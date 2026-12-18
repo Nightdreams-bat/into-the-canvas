@@ -4,7 +4,7 @@
 import { attachImageIntake } from './intake.js';
 import { estimateDepth } from './estimate-depth.js';
 
-export function createUploadFlow({ container, onReady }) {
+export function createUploadFlow({ container, onReady, onStart }) {
   const panel = document.createElement('section');
   panel.className = 'folio-paper';
   panel.setAttribute('aria-label', 'Upload a painting');
@@ -18,7 +18,13 @@ export function createUploadFlow({ container, onReady }) {
   let generation = 0;
   // Make the entire panel a drop target, including the privacy note.
   const detach = attachImageIntake(panel, {
-    onStart() { generation++; status.textContent = ''; progress.hidden = true; },
+    onStart() {
+      generation++;
+      onStart?.();
+      status.textContent = 'Preparing the painting…';
+      progress.hidden = false;
+      progress.removeAttribute('value');
+    },
     onError() { status.textContent = ''; progress.hidden = true; },
     async onImage({ bitmap, width, height, name }) {
       const current = generation;
@@ -37,5 +43,17 @@ export function createUploadFlow({ container, onReady }) {
     }
   });
   picker.append(panel.querySelector('input'), panel.querySelector('[role=alert]'));
-  return () => { generation++; detach(); panel.remove(); };
+  function cancel() {
+    generation++;
+    status.textContent = '';
+    panel.querySelector('[role=alert]').textContent = '';
+    progress.hidden = true;
+  }
+  container.addEventListener('cancel', cancel);
+  return () => {
+    container.removeEventListener('cancel', cancel);
+    cancel();
+    detach();
+    panel.remove();
+  };
 }

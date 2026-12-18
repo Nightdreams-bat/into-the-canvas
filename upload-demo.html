@@ -29,7 +29,7 @@ view.onpointermove = e => {
 };
 view.onpointerleave = () => { px = py = 0; };
 createUploadFlow({ container:document.querySelector('#intake'), onReady(result) {
-  const {imageBitmap, depthCanvas, width, height, name, device, ms} = result;
+  const {imageBitmap, depthCanvas, width, height, name, device, dtype, ms} = result;
   view.hidden = false;
   renderer ??= new THREE.WebGLRenderer({antialias:true});
   if (!renderer.domElement.parentNode) view.append(renderer.domElement);
@@ -61,6 +61,6 @@ createUploadFlow({ container:document.querySelector('#intake'), onReady(result) 
     renderer.render(scene,camera);
   });
   document.querySelector('#caption').textContent = name+' · '+device+' · '+(ms/1000).toFixed(1)+' s — Move the pointer to explore.';
-  window.uploadResult = {depthCanvas, width, height, device, ms, name};
+  window.uploadResult = {depthCanvas, width, height, device, dtype, ms, name};
 }});
 </script></body></html>

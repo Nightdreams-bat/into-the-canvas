@@ -2,6 +2,7 @@
 export function mountHotspots({ container, hotspots = [], diorama, onSelect }) {
   const layer = document.createElement('div');
   layer.className = 'hotspot-layer';
+  layer.setAttribute('role', 'group');
   layer.setAttribute('aria-label', 'Painting hotspots');
   const entries = hotspots.map((spot) => {
     const button = document.createElement('button');
@@ -32,6 +33,7 @@ export function mountHotspots({ container, hotspots = [], diorama, onSelect }) {
   return {
     update,
     setEnabled(ids) {
+      layer.hidden = ids?.length === 0;
       for (const { spot, button } of entries) {
         button.disabled = ids !== null && !ids.includes(spot.id);
       }

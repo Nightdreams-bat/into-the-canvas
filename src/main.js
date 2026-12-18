@@ -5,6 +5,8 @@ import { createTitlePage } from './theme/title-page.js';
 import { createGiltFrame } from './theme/frame.js';
 import { toRoman } from './theme/ornaments.js';
 import { element } from './theme/dom.js';
+import { createUploadFlow } from './upload/index.js';
+import { prepareDepth } from './upload/estimate-depth.js';
 import './theme/renaissance.css';
 import './ui.css';
 
@@ -74,7 +76,11 @@ async function boot() {
   const tourButton = button('Tour', 'button-quiet');
   const realityButton = button('Show Reality', 'button-toggle');
   realityButton.setAttribute('aria-pressed', 'false');
-  controls.append(tourButton, realityButton);
+  const uploadLabel = 'Bring your own painting';
+  const titleUpload = button(uploadLabel, 'title-upload');
+  const headerUpload = button(uploadLabel, 'header-upload');
+  titleScreen.querySelector('.folio-title-copy').append(titleUpload);
+  controls.append(headerUpload, tourButton, realityButton);
   topbar.append(element('div', 'brand', 'Into the Canvas'), controls);
   const card = element('aside', 'story-card');
   card.hidden = true;
@@ -93,7 +99,20 @@ async function boot() {
   const stop = button('Stop tour');
   const order = element('span', 'tour-order');
   tourNav.append(previous, order, next, stop);
-  stage.append(titleScreen, topbar, card, panel, credit, tourNav);
+  const modelStatus = element('small', 'model-status');
+  const uploadNote = element('aside', 'upload-note folio-paper');
+  const back = button('Back to Washington Crossing the Delaware');
+  uploadNote.append(
+    element('p', '', 'Your painting. 3D depth made on this device. No history check for uploaded paintings.'),
+    back,
+  );
+  uploadNote.hidden = true;
+  const dialog = element('dialog', 'upload-dialog folio-paper');
+  dialog.setAttribute('aria-label', uploadLabel);
+  const dismiss = button('×', 'icon-button');
+  dismiss.setAttribute('aria-label', 'Close upload');
+  dialog.append(element('h2', '', uploadLabel), dismiss);
+  stage.append(titleScreen, topbar, card, panel, credit, tourNav, uploadNote, modelStatus, dialog);
 
   const original = {
     imageUrl: meta.originalURL ? '/paintings/11417-hd.jpg' : '/paintings/11417.jpg',
@@ -229,23 +248,64 @@ async function boot() {
   async function loadPainting(source = original) {
     if (!await diorama.loadPainting(source)) return;
     curated = source === original;
+    stage.classList.toggle('is-upload', !curated);
     index.hidden = !curated;
     credit.hidden = !curated;
+    uploadNote.hidden = curated;
     canvas.setAttribute('aria-label', curated ? meta.title : 'Your painting');
     setReality(false);
     enter();
   }
+  function openUpload() {
+    if (dialog.open) return;
+    stopTour();
+    dialog.showModal();
+  }
+  function modelReady({ device, dtype }) {
+    modelStatus.textContent = 'Depth model ready';
+    modelStatus.dataset.device = device;
+    modelStatus.dataset.dtype = dtype;
+  }
+  titleUpload.onclick = headerUpload.onclick = openUpload;
+  dismiss.onclick = () => dialog.requestClose();
+  back.onclick = async () => {
+    back.disabled = true;
+    try { await loadPainting(); }
+    finally { back.disabled = false; }
+  };
+  createUploadFlow({
+    container: dialog,
+    onStart: openUpload,
+    async onReady(result) {
+      try {
+        await loadPainting(result);
+        modelReady(result);
+        dialog.close();
+        realityButton.focus({ preventScroll: true });
+      } finally {
+        result.imageBitmap.close();
+      }
+    },
+  });
   tourButton.onclick = () => visit(0);
   previous.onclick = () => visit(tourIndex - 1);
   next.onclick = () => visit(tourIndex + 1);
   stop.onclick = closeStory;
   realityButton.onclick = () => setReality(!reality);
   window.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || dialog.open) return;
     if (reality) setReality(false);
     else closeStory();
   });
   loading.remove();
+  function preload() {
+    modelStatus.textContent = 'Preparing depth model…';
+    prepareDepth().then(modelReady).catch(() => {
+      modelStatus.textContent = 'Depth model unavailable';
+    });
+  }
+  if ('requestIdleCallback' in window) window.requestIdleCallback(preload, { timeout: 2000 });
+  else setTimeout(preload, 100);
 }
 
 boot().catch(error => {

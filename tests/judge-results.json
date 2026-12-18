@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-18T16:35:30.660Z",
+  "checked_at": "2026-12-18T16:43:42.653Z",
   "checks": [
     {
       "name": "Canvas variance",
@@ -9,7 +9,7 @@
     {
       "name": "Parallax",
       "pass": true,
-      "detail": "Mean absolute pixel change 8.09"
+      "detail": "Mean absolute pixel change 8.04"
     },
     {
       "name": "Source links match verified claims",
@@ -19,17 +19,22 @@
     {
       "name": "Lighting and restoration",
       "pass": true,
-      "detail": "103.22 → 43.92 → 103.22 (57.45% darker, 0.00% drift)"
+      "detail": "103.22 → 43.97 → 103.22 (57.40% darker, 0.00% drift)"
     },
     {
       "name": "Median frame time at 1280×720",
       "pass": true,
-      "detail": "16.70 ms over 180 frames"
+      "detail": "16.70 ms over 181 frames"
     },
     {
       "name": "Both screenshots saved with the frame clear of the panel",
       "pass": true,
       "detail": "36.6 px clearance"
+    },
+    {
+      "name": "Paste switches to a local 3D portrait within 5 seconds",
+      "pass": true,
+      "detail": "webgpu fp16 2313 ms"
     },
     {
       "name": "Page ran without console errors",
@@ -38,6 +43,11 @@
     }
   ],
   "frame_time_ms": 16.700000000000728,
+  "upload": {
+    "device": "webgpu",
+    "dtype": "fp16",
+    "ms": 2313
+  },
   "kept": 5,
   "dropped": 0
 }
