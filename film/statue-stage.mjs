@@ -3,13 +3,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
+import {createHash} from 'node:crypto'
 
 const sibling=fileURLToPath(new URL('../../',import.meta.url))
 const project=(name)=>process.env[name.toUpperCase().replaceAll('-','_')]||path.join(sibling,'canvas-'+name)
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'))
 const ledger=new URL('statue-claims.json',import.meta.url)
 export function evidence(copy=false){
- const history=[],photos=[]
+ const history=[],photos=[],worlds=[]
  const stage=(src,file=path.basename(src))=>{if(copy)fs.copyFileSync(src,path.join(assets,file))}
  if(copy)fs.mkdirSync(assets,{recursive:true})
  for(const f of ['three.module.js','three.core.js'])stage(app+'/node_modules/three/build/'+f)
@@ -28,14 +29,22 @@ export function evidence(copy=false){
   const source={branch:'Night/canvas-battles-'+branch,file:dir+'leader.json',id,name:leader.name,battle:leader.battle.name}
   assert(line.beats[beat]&&line.data_source.startsWith('https://'))
   history.push({...source,field:'chapters.'+chapter+'.beats.'+beat,text:line.beats[beat],url:line.data_source})
-  for(const [type,src] of [['color',leader.battle.image],['depth',leader.battle.depth]])stage(root+src,id+'-'+type+'.webp')
+  const files=[]
+  for(const [type,src] of [['color',leader.battle.image],['depth',leader.battle.depth]]){
+    const target=id+'-'+type+'.webp'
+    stage(root+src,target)
+    const data=fs.readFileSync(path.join(assets,target))
+    if(copy)assert(data.equals(fs.readFileSync(root+src)),id+' '+type+' changed during staging')
+    files.push({file:dir+src,sha256:createHash('sha256').update(data).digest('hex')})
+  }
+  worlds.push({id,branch:source.branch,files})
   if(id==='napoleon'){
    const legacy=leader.legacy.find(l=>l.id==='memorial')
    assert(legacy.verified&&legacy.sources.length)
    history.push({...source,field:'legacy.'+leader.legacy.indexOf(legacy)+'.text',text:legacy.text,url:legacy.sources[0].url})
   }
  }
- return {history,photos,recognition:{branch:'Night/canvas-statue',source:'src/statue/worker.js',detail:'Browser inference via WASM after model download. Camera and scan graphics illustrate recognition. The Paris and Boston photos depict different Washington monuments.'},imagery:'Battle paintings are imagined interpretations. See imagery_note in each leader.json.'}
+ return {history,photos,worlds,recognition:{branch:'Night/canvas-statue',source:'src/statue/worker.js',detail:'Browser inference via WASM after model download. Camera and scan graphics illustrate recognition. The Paris and Boston photos depict different Washington monuments.'},imagery:'Battle scenes are imagined interpretations. See imagery_note in each leader.json.'}
 }
 if(process.argv.includes('--statue-stage')){
  const claims=evidence(true)

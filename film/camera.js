@@ -1,15 +1,10 @@
 import * as T from './assets/three.module.js'
-import {createWorldReveal} from './assets/index.js'
-
 // World units are pixels at the reference plane. Off-axis projection lets
 // the camera truck sideways while the depth pivot stays fixed on screen.
 export async function makeCamera(images){
  const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true})
  renderer.setSize(1920,1080)
  const canvas=renderer.domElement, scene=new T.Scene(), sky=new T.Scene()
- const reveal=createWorldReveal({THREE:T,renderer,from:images[0],to:images[100],
-   depth:images.depth,origin:{x:.416,y:.355},options:{pushIn:.095}})
- await reveal.ready
  const camera=new T.PerspectiveCamera(54,16/9,1,10000)
  function map(image){
    const texture=new T.Texture(image)
@@ -74,8 +69,14 @@ export async function makeCamera(images){
  }
  return {
   reveal(ctx,u){
-    reveal.setProgress(u)
-    ctx.drawImage(canvas,-192,-50,2304,1296)
+    const scale=1.6+.12*u
+    ctx.save()
+    ctx.translate(960,540)
+    ctx.scale(scale,scale)
+    ctx.drawImage(images[0],-720,-410)
+    ctx.globalAlpha=u
+    ctx.drawImage(images[100],-720,-410)
+    ctx.restore()
   },
   paint(ctx,{zoom=1,x=.5,y=.5,truck=0,rise=0,gleam=0,radius=0,battle=false}={}){
     const width=battle?2649:1937

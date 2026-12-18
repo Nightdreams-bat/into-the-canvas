@@ -29,6 +29,8 @@ if(!process.argv.includes('--claims')){
    outputs.push({file,bytes:+format.size,duration:+format.duration,width:v.width,height:v.height,frames:+v.nb_frames,fps:v.avg_frame_rate,codec:v.codec_name,pixel_format:v.pix_fmt,black})
    console.log(outputs.at(-1))
    if(vertical)continue
+   fs.mkdirSync(out+'/transition-stills',{recursive:true})
+   for(const [i,t] of [9.47,11.8,13.3].entries())run(['-threads','2','-ss',String(t),'-i',src,'-frames:v','1','-threads','2',out+'/transition-stills/statue-0'+(i+1)+'.png'])
    const picks=[2.6,6.6,9.87,12.72,24.95,36.1]
    fs.mkdirSync(folder,{recursive:true})
    for(const [i,t] of picks.entries())run(['-threads','2','-ss',String(t),'-i',src,'-frames:v','1','-threads','2',folder+'/0'+(i+1)+'.png'])

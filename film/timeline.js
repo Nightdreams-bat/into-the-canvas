@@ -48,12 +48,6 @@ function shade(y=480){
 function veil(x1,x2){
  rect(grad(c.createLinearGradient(x1,0,x2,0),['#090705fb','#0a0806bb','#0a080600']))
 }
-function glint(x,y,w,h,strength=1){
- layer(strength,()=>{
-  c.translate(x,y);c.scale(w,h);c.globalCompositeOperation='lighter'
-  rect(grad(c.createRadialGradient(0,0,0,0,0,1),['#ffbf6f','#ce6a2539','#8d451100']),-1,-1,2,2)
- })
-}
 function text(s,x,y,size,face='Gloock',color=cream,align='center',space=0,fit=1740){
  c.save();c.translate(x,y)
  c.font=(face==='i'?'italic '+size+'px EB':size+'px '+face)
@@ -65,10 +59,6 @@ function text(s,x,y,size,face='Gloock',color=cream,align='center',space=0,fit=17
  }
  c.fillStyle=color;c.fillText(s,0,0,fit);c.restore()
 }
-function rule(x,y,len){
- rect(grad(c.createLinearGradient(x-len,y,x+len,y),['#d49c4300',gold,'#d49c4300']),x-len,y,len*2,2)
- c.save();c.translate(x,y+1);c.rotate(Math.PI/4);rect(gold,-6,-6,12,12);c.restore()
-}
 function crop(image,cx,cy,scale,x=960,y=540){
  c.drawImage(image,x-cx*scale,y-cy*scale,image.width*scale,image.height*scale)
 }
@@ -77,12 +67,11 @@ function night(z){
 }
 function caption(s,t,size=118,y=935){
  const a=out(t/.6)
- layer(a,()=>{rule(960,y-size-34,360*a);text(s,960,y+42*(1-a),size)})
+ layer(a,()=>{text(s,960,y+42*(1-a),size)})
 }
-// Fixed pseudo-random stream, so the dust follows the same paths on a seek.
+// Fixed grain seed keeps the texture identical on a seek.
 let seed=917
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-const motes=Array.from({length:132},()=>[rand()*2000,rand()*1150,rand()*2.5+.55,rand()*7])
 const grain=document.createElement('canvas')
 grain.width=grain.height=300
 const g=grain.getContext('2d'),noise=g.createImageData(300,300)
@@ -95,17 +84,9 @@ const pattern=c.createPattern(grain,'repeat')
 function finish(t,b){
  const vignette=grad(c.createRadialGradient(960,520,325,960,520,1180),['#09060600','#09060612','#05030394'])
  rect(vignette)
- if(b<24||b>=32&&b<42||b>=67)for(const [x,y,r,p] of motes){
-   c.fillStyle='rgba(255,209,128,'+(.2+.17*Math.sin(t*1.6+p))+')'
-   c.beginPath();c.arc((x+t*8+23*Math.sin(p+t*.56))%2000-40,(y+3450-t*11*r)%1150-35,r,0,Math.PI*2);c.fill()
- }
  const d=Math.min(...[5,11,24,32,38,42,53,62,65,67].map(n=>Math.abs(n-b)))*B
  layer(.73*(1-smooth(d/.18)),()=>rect('#030201'))
- if(d<.32){
-  glint(1050,498,1150,6,.86*(1-smooth(d/.24)))
-  glint(1050,498,720,92,.42*(1-smooth(d/.32)))
- }
- layer(.032,()=>{const f=Math.round(t*30);c.translate(-f*83%300,-f*137%300);rect(pattern,0,0,2220,1380)})
+ layer(.012,()=>{const f=Math.round(t*30);c.translate(-f*83%300,-f*137%300);rect(pattern,0,0,2220,1380)})
  layer(1-ramp(t,.04,.43),()=>rect('#000'))
 }
 function hook(b){
@@ -119,11 +100,7 @@ function hook(b){
 function dawn(b){
  const z=1.13-.017*b
  crop(img.hd,968,567,z)
- const x=1920*(1-ramp(b,1.35,3.55))
- if(x<1920)layer(1,()=>{
-  c.beginPath();c.rect(x,0,1920,1080);c.clip();night(z)
- })
- if(x>0&&x<1920){glint(x,520,48,1000,.56);rect(gold,x,0,2,1080)}
+ layer(ramp(b,1.35,3.55),()=>night(z))
  plate(835)
  shade(410)
  layer(out(b/.7),()=>text('This dawn',b<2?960:960-275*ramp(b,2,3.2),916,135))
@@ -153,7 +130,16 @@ function chapter(b){
  const slide=ramp(b,3.2,4.4)
  const z=1.235+.062*b
  crop(img.chapter,720+12*b,450,z)
- layer(slide,()=>crop(img.wipe,720+12*b,450,z))
+ if(slide>0){
+   const matte=document.createElement('canvas')
+   matte.width=1440;matte.height=900
+   const mc=matte.getContext('2d')
+   mc.drawImage(img.wipe,0,0)
+   mc.globalCompositeOperation='destination-in'
+   mc.fillStyle=grad(mc.createLinearGradient(425,0,564,0),['black','transparent'])
+   mc.fillRect(0,0,1440,900)
+   layer(slide,()=>crop(matte,720+12*b,450,z))
+ }
  plate(1020,.875)
  if(b>4){
   layer(ramp(b,4,5.1),()=>{shade(605);caption('Read the record.',(b-4)*B,108,983)})
@@ -167,7 +153,7 @@ function quote(b){
  layer(e*(1-ramp(k,2.76,3)),()=>{
   text(first?"“pass'd the River":'with allmost',960,465+32*(1-e),149,'i')
   text(first?'on Christmass night':'infinite difficulty”',960,639+32*(1-e),149,'i','leaf')
-  if(!first){rule(960,733,415);text('Henry Knox, 1776',960,842,60,'Cinzel',cream,'center',5)}
+  if(!first){text('Henry Knox, 1776',960,842,60,'Cinzel',cream,'center',5)}
  })
 }
 function proof(b){
@@ -179,7 +165,6 @@ function proof(b){
    text(Math.round(a*8)+'/8',520,570,244,'Gloock','leaf')
    text('links verified',520,706,73,'EB')
  })
- rect(grad(c.createLinearGradient(0,180,0,910),['#cb9e4400',gold,'#cb9e4400']),960,180,2,730)
  layer(h,()=>{
    text(Math.round(h*60)+' fps',1400,570,199,'Gloock','leaf')
    text('1280×720 median',1400,706,73,'EB')
@@ -234,10 +219,10 @@ function end(b){
  plate(960)
  const a=out((b-1.82)/.86)
  layer(out(b/.5)*(1-ramp(b,1.52,1.82)),()=>{
-   rule(960,410,460);text('Built with Codex · GPT-6.2 Astra',960,606,88,'EB',cream,'center',1)
+   text('Built with Codex · GPT-6.2 Astra',960,606,88,'EB',cream,'center',1)
  })
  layer(a,()=>{
-   rule(960,343,490*a)
+
    text('Into the Canvas',960,593+55*(1-a),191,'Gloock','leaf')
    text('dist-two-lovat-47.vercel.app',960,777,56,'EB',gold,'center',3)
  })
@@ -262,14 +247,10 @@ function verticalType(b){
   v.font=face==='i'?'italic '+size+'px EB':size+'px '+face
   v.textAlign='center';v.fillStyle=color;v.fillText(s,540,y,944)
  }
- function line(y){
-  v.fillStyle=grad(v.createLinearGradient(220,0,860,0),['#ffd68100',gold,'#ffd68100'])
-  v.fillRect(220,y,640,2)
- }
  function pair(k,l1,l2){
   const a=out(k/.9)
   v.globalAlpha=a
-  line(1220);write(l1,1380+60*(1-a),118)
+  write(l1,1380+60*(1-a),118)
   const h=out((k-.4)/.86)
   v.globalAlpha=h;write(l2,1520+55*(1-h),137,'i',gold)
   v.globalAlpha=1
@@ -279,7 +260,7 @@ function verticalType(b){
    write('This dawn',1380,127)
    v.globalAlpha=ramp(b,7.4,8.35);write('is wrong.',1545,167,'i',gold)
  }else if(b<19){
-   if(b<16.15){v.globalAlpha=out((b-11)/1.1)*(1-ramp(b,15.25,16.15));write('Into the Canvas',480,74,'Cinzel',gold);line(553)}
+   if(b<16.15){v.globalAlpha=out((b-11)/1.1)*(1-ramp(b,15.25,16.15));write('Into the Canvas',480,74,'Cinzel',gold);}
    else pair(b-16.15,'Test the painting','against history.')
  }else if(b<24)pair(b-19,'Light one','figure.')
  else if(b<32)pair(b-24,'Read the','record.')
@@ -288,12 +269,12 @@ function verticalType(b){
    v.globalAlpha=out(k/.64)*(1-ramp(k,2.77,3))
    write(b<35?"“pass'd the River":'with allmost',833,128,'i')
    write(b<35?'on Christmass night':'infinite difficulty”',987,123,'i',gold)
-   if(b>=35){line(1100);write('Henry Knox, 1776',1210,63,'Cinzel')}
+   if(b>=35){write('Henry Knox, 1776',1210,63,'Cinzel')}
  }else if(b<42){
    const a=out((b-38)/.95),h=out((b-38.35)/1.12)
    v.globalAlpha=a
    write(Math.round(a*8)+'/8',699,223,'Gloock',gold);write('links verified',810,84,'EB')
-   line(937)
+
    v.globalAlpha=h
    write(Math.round(h*60)+' fps',1205,191,'Gloock',gold);write('1280×720 median',1324,82,'EB')
  }else if(b<46)pair(b-42,'Beyond','the frame')
@@ -305,8 +286,8 @@ function verticalType(b){
  else{
    const a=out((b-68.82)/.86)
    v.globalAlpha=out((b-67)/.5)*(1-ramp(b,68.52,68.82))
-   line(737);write('Built with Codex',920,95,'EB');write('GPT-6.2 Astra',1050,98,'EB',gold)
-   v.globalAlpha=a;line(582)
+   write('Built with Codex',920,95,'EB');write('GPT-6.2 Astra',1050,98,'EB',gold)
+   v.globalAlpha=a;
    write('Into the',804+50*(1-a),160);write('Canvas',1018+50*(1-a),220,'Gloock',gold)
    write('dist-two-lovat-47.vercel.app',1280,56,'EB',gold)
  }
@@ -314,7 +295,6 @@ function verticalType(b){
  const d=Math.min(...[5,11,24,32,38,42,53,62,65,67].map(n=>Math.abs(n-b)))*B
  v.fillStyle='rgba(0,0,0,'+Math.max(1-ramp(time,.04,.43),.73*(1-smooth(d/.18)))+')'
  v.fillRect(0,0,1080,1920)
- if(d<.19){v.globalAlpha=1-smooth(d/.19);line(902);v.globalAlpha=1}
 }
 async function draw(t){
  time=t

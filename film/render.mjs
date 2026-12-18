@@ -39,7 +39,18 @@ if(!serve){
    },t)
    return data.map(d=>Buffer.from(d,'base64'))
  }
- if(process.argv.includes('--render')){
+ // The first 13 beats contain only the licensed city and bronze views.
+ // Cache them separately while revised battle artwork is being prepared.
+ const opening=out+'/statue-opening'
+ const openingFile=(i,k)=>opening+'/'+i+'-'+k+'.jpg'
+ const openingFrames=Math.ceil(13*.625*30)
+ if(statue&&process.argv.includes('--prepare-opening')){
+  fs.mkdirSync(opening,{recursive:true})
+  for(let i=0;i<openingFrames;i++){
+    const data=await frame(i/30)
+    data.forEach((jpeg,k)=>fs.writeFileSync(openingFile(i,k),jpeg))
+  }
+ }else if(process.argv.includes('--render')){
   const encoders=(statue?['','-vertical']:['','-vertical','-small']).map(suffix=>spawn('ffmpeg',[
     '-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-threads','2','-i','-',
     '-i',out+(statue?'/statue-score.wav':'/score.wav'),'-vf','scale='+(rough?'iw/2:ih/2:':'')+'in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p',
@@ -48,7 +59,8 @@ if(!serve){
     '-c:a','aac','-b:a','224k','-movflags','+faststart',out+'/'+base+suffix+'.mp4'],{stdio:['pipe','ignore','inherit']}))
   const done=Promise.all(encoders.map(e=>once(e,'exit')))
   for(let i=0;i<(statue?37.5:45)*fps;i++){
-    const data=await frame(i/fps)
+    const cached=statue&&!rough&&i<openingFrames&&process.argv.includes('--reuse-opening')
+    const data=cached?[0,1].map(k=>fs.readFileSync(openingFile(i,k))):await frame(i/fps)
     await Promise.all(encoders.map(async (enc,k)=>{if(!enc.stdin.write(data[k%2]))await once(enc.stdin,'drain')}))
     if(i%90===0)console.log(i,Date.now()-start)
   }

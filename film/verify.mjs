@@ -60,6 +60,8 @@ if(!process.argv.includes('--claims')){
    reports.push({file,bytes:+format.size,duration:+format.duration,width:v.width,height:v.height,frames:+v.nb_frames,fps:v.avg_frame_rate,codec:v.codec_name,pixel_format:v.pix_fmt,black})
    console.log(reports.at(-1))
    if(!suffix){
+     fs.mkdirSync(out+'/transition-stills',{recursive:true})
+     for(const [i,t] of [4.67,10.75,39.65].entries())execFileSync('ffmpeg',['-loglevel','error','-y','-threads','2','-ss',String(t),'-i',file,'-frames:v','1','-threads','2',out+'/transition-stills/launch-0'+(i+1)+'.png'])
      const picks=[1.9,5.7,9.1,18.9,22.9,29.9,37.4,39.55,44.3]
      fs.mkdirSync(out+'/stills',{recursive:true})
      for(const [i,t] of picks.entries())execFileSync('ffmpeg',['-loglevel','error','-y','-threads','2','-ss',String(t),'-i',file,'-frames:v','1','-threads','2',out+'/stills/0'+(i+1)+'.png'])

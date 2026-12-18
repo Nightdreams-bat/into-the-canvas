@@ -1,6 +1,6 @@
 # Into the Canvas · launch film
 
-The 45-second edit spans 72 beats at 96 bpm. Three.js r187 renders the depth-mapped painting, cube panorama, Trenton painting and the project's world reveal. Canvas adds the spot, title mask, type, grain and light streaks. Both aspect ratios use the same camera pass and separate type layouts. An original stereo score follows the same beat map.
+The 45-second edit spans 72 beats at 96 bpm. Three.js r187 renders the depth-mapped painting, cube panorama, Trenton scene and camera moves. Canvas adds the spot, title mask, type, grain and soft dissolves. Both aspect ratios use the same camera pass and separate type layouts. An original stereo score follows the same beat map.
 
 ## Local build
 
@@ -35,13 +35,13 @@ Both end cards point to [dist-two-lovat-47.vercel.app](https://dist-two-lovat-47
 | Beats | Image |
 | --- | --- |
 | 0–5 | Washington in a depth-weighted spotlight |
-| 5–11 | Painted dawn wipes to the real night screenshot |
+| 5–11 | Painted dawn dissolves into the real night screenshot |
 | 11–19 | Title occluded by depth, then a push toward Washington |
 | 19–32 | Camera crosses the boat, chapter and slider screenshots |
 | 32–42 | Knox quotation, then the judge results |
 | 42–53 | Full turn through all six panorama faces |
 | 53–62 | Upload dialog and relief, with waiting time shortened |
-| 62–67 | Reveal shader on the grey and color screenshots, then an imagined Trenton scene |
+| 62–67 | Slow push through a cross-dissolve between grey and color screenshots, then an imagined Trenton scene |
 | 67–72 | Production credit and final title |
 
 The full-resolution painting comes from `11417-hd.jpg`, the larger version of `11417.jpg`. The app's 599 × 351 depth map displaces the mesh. The panorama and battle image are labeled as imagined. The statue line is a preview of future work. The native UI retains its own typography and copy.
@@ -65,4 +65,8 @@ node film/statue-verify.mjs
 
 The rough review files use 4 fps at half resolution. Submit `statue-film.mp4` or `statue-film-vertical.mp4`. The final verifier refreshes `statue-claims.json` with both video checks and writes six frames to `statue-stills`. With the preview server running, inspect [the reveal](http://127.0.0.1:8337/?statue&t=12.7) or [the portrait version](http://127.0.0.1:8337/?statue&vertical&t=12.7).
 
-The opening pairs HJ Mitchell’s nighttime Paris photograph with Daderot’s Boston bronze. The phone and scan are motion graphics illustrating local inference. See the [photo credits and sources](statue-claims.json) for the license links, edits and chapter references. The shader uses the project’s depth-weighted distance field from the eye, with a tighter gold edge for the close-up. The four battle paintings are labeled as imagined. The timeline reads the history and legacy text from the ledger, and verification compares it with the original chapter files.
+The opening pairs HJ Mitchell’s nighttime Paris photograph with Daderot’s Boston bronze. The phone and scan are motion graphics illustrating local inference. See the [photo credits and sources](statue-claims.json) for the license links, edits and chapter references. The shader uses the project’s depth-weighted distance field from the eye, with a wide feather for a continuous transition from bronze to skin. The four battle paintings are labeled as imagined. The timeline reads the history and legacy text from the ledger, and verification compares it with the original chapter files.
+
+Both verifiers export three frames each into `transition-stills`. The statue ledger also records SHA-256 checksums for the staged color and depth files. When the battle images change, stage them again, check the eye positions in `statue-camera.js` and review the framing before encoding.
+
+For artwork-only revisions, `node film/render.mjs --statue --prepare-opening` caches the 244 frames before the first battle enters. Use `--reuse-opening` with `--statue --render` only if the introductory photography, graphics and fonts are unchanged.

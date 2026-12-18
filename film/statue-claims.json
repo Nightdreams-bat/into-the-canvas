@@ -71,19 +71,77 @@
       "changes": "Cropped, color graded and animated for the film."
     }
   ],
+  "worlds": [
+    {
+      "id": "washington",
+      "branch": "Night/canvas-battles-a",
+      "files": [
+        {
+          "file": "public/leaders/washington/battle.webp",
+          "sha256": "aa04e02d13b79efb9fe6f3365f5920b7655b74f8b12074e4de85350b4f665ff1"
+        },
+        {
+          "file": "public/leaders/washington/battle-depth.webp",
+          "sha256": "43db44d321c6351a68a1322ba23584a362d2622d00e1a50959a484b95d4cefea"
+        }
+      ]
+    },
+    {
+      "id": "prince-eugene",
+      "branch": "Night/canvas-battles-a",
+      "files": [
+        {
+          "file": "public/leaders/prince-eugene/battle.webp",
+          "sha256": "a454e8917fd12fd9c73b7c0fec52b6364534c3971f5402d5065e5087f35d1f3e"
+        },
+        {
+          "file": "public/leaders/prince-eugene/battle-depth.webp",
+          "sha256": "550f6c0048a705449b88a0d81468f0a6c51fc388a91dee86c942a88411704a9a"
+        }
+      ]
+    },
+    {
+      "id": "joan-of-arc",
+      "branch": "Night/canvas-battles-b",
+      "files": [
+        {
+          "file": "public/leaders/joan-of-arc/battle.webp",
+          "sha256": "4bc33e094456ad74e5a7fd376e926231b23aa9e02e97119fe4bfc32111428279"
+        },
+        {
+          "file": "public/leaders/joan-of-arc/battle-depth.webp",
+          "sha256": "dff736d1e5ee18d420b139041df99c7d9f0dbaa4649627c4e66f99de6b3cf4f8"
+        }
+      ]
+    },
+    {
+      "id": "napoleon",
+      "branch": "Night/canvas-battles-b",
+      "files": [
+        {
+          "file": "public/leaders/napoleon/battle.webp",
+          "sha256": "24412ba9012afddba25797e11c5c072a3420bb37e1b2da17399097040ecb191a"
+        },
+        {
+          "file": "public/leaders/napoleon/battle-depth.webp",
+          "sha256": "d27d79d8b1a73027f47ada1a08ee7df8c36f1e8e930f4c1b8a0901a23942adaa"
+        }
+      ]
+    }
+  ],
   "recognition": {
     "branch": "Night/canvas-statue",
     "source": "src/statue/worker.js",
     "detail": "Browser inference via WASM after model download. Camera and scan graphics illustrate recognition. The Paris and Boston photos depict different Washington monuments."
   },
-  "imagery": "Battle paintings are imagined interpretations. See imagery_note in each leader.json.",
+  "imagery": "Battle scenes are imagined interpretations. See imagery_note in each leader.json.",
   "verification": {
     "verbatimLines": 5,
     "blackdetect": "d=0.3:pix_th=0.05",
     "outputs": [
       {
         "file": "statue-film.mp4",
-        "bytes": 29343743,
+        "bytes": 25539323,
         "duration": 37.5,
         "width": 1920,
         "height": 1080,
@@ -95,7 +153,7 @@
       },
       {
         "file": "statue-film-vertical.mp4",
-        "bytes": 28179508,
+        "bytes": 24383729,
         "duration": 37.5,
         "width": 1080,
         "height": 1920,
