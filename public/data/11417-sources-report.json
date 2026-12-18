@@ -1,0 +1,96 @@
+{
+  "checked_at": "2026-12-18T16:26:31.630Z",
+  "kept": 5,
+  "verified": 5,
+  "checked": 8,
+  "passing": 8,
+  "dropped": 0,
+  "differences": [
+    {
+      "id": "night",
+      "verified": true,
+      "sources": [
+        {
+          "url": "https://hamilton.gilderlehrman.org/supporting-document/henry-knoxs-report-attack-trenton-1776",
+          "status": 200,
+          "quoteFound": true,
+          "checkedAt": "2026-12-18T16:26:27.005Z",
+          "verified": true
+        },
+        {
+          "url": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/2403/Washington_1450-05.html#lf1450-05_head_051",
+          "status": 200,
+          "quoteFound": true,
+          "checkedAt": "2026-12-18T16:26:28.390Z",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "verified": true,
+      "sources": [
+        {
+          "url": "https://www.thenmusa.org/articles/crossing-the-delaware/",
+          "status": 200,
+          "quoteFound": true,
+          "checkedAt": "2026-12-18T16:26:29.708Z",
+          "verified": true
+        },
+        {
+          "url": "https://hamilton.gilderlehrman.org/supporting-document/henry-knoxs-report-attack-trenton-1776",
+          "status": 200,
+          "quoteFound": true,
+          "checkedAt": "2026-12-18T16:26:28.646Z",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "flag",
+      "verified": true,
+      "sources": [
+        {
+          "url": "https://unwritten-record.blogs.archives.gov/2022/06/13/celebrating-flag-day/",
+          "status": 200,
+          "quoteFound": true,
+          "checkedAt": "2026-12-18T16:26:30.931Z",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "boats",
+      "verified": true,
+      "sources": [
+        {
+          "url": "https://www.battlefields.org/learn/revolutionary-war/battles/trenton",
+          "status": 200,
+          "quoteFound": true,
+          "checkedAt": "2026-12-18T16:26:31.106Z",
+          "verified": true
+        },
+        {
+          "url": "https://library.brown.edu/exhibits/firearms-in-stamps/items/pt3_washington_crossing_the_delaware.html",
+          "status": 200,
+          "quoteFound": true,
+          "checkedAt": "2026-12-18T16:26:31.478Z",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "monroe",
+      "verified": true,
+      "sources": [
+        {
+          "url": "https://www.battlefields.org/learn/articles/future-presidents",
+          "status": 200,
+          "quoteFound": true,
+          "checkedAt": "2026-12-18T16:26:31.630Z",
+          "verified": true
+        }
+      ]
+    }
+  ]
+}
