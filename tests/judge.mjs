@@ -86,7 +86,14 @@ try {
 
   await mkdir('tests/shots', { recursive: true });
   await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Step inside' }).click();
+  await page.locator('.intro-ready').waitFor();
+  await page.locator('.intro-upload').click();
+  await page.getByRole('button', { name: 'Close upload' }).click();
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.locator('.chapter h2').waitFor();
+  check('Intro begins with Washington', await page.locator('.chapter h2').innerText() === chapters.washington.title &&
+    !await page.locator('.intro').count());
+  await page.keyboard.press('Escape');
   const enteredAt = Date.now();
   await page.mouse.move(640, 360);
   await page.waitForTimeout(6300);

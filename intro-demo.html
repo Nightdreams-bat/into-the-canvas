@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delaware · Into the Canvas</title>
+  <style>body { margin:0; background:#221d15; color:ivory; }</style>
+</head>
+<body>
+  <main></main>
+  <script type="module">
+    import { createIntro } from './src/intro/index.js';
+    const container = document.querySelector('main');
+    createIntro({
+      container,
+      onBegin() { container.textContent = 'The story begins.'; },
+      onUpload() { location.href = './upload-demo.html'; }
+    });
+  </script>
+</body>
+</html>

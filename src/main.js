@@ -4,7 +4,7 @@ import { createDiorama } from './diorama.js';
 import { mountHotspots } from './hotspots.js';
 import { createChapters } from './chapters.js';
 import { createDifferenceCard } from './theme/folio-card.js';
-import { createTitlePage } from './theme/title-page.js';
+import { createIntro } from './intro/index.js';
 import { createGiltFrame } from './theme/frame.js';
 import { toRoman } from './theme/ornaments.js';
 import { element } from './theme/dom.js';
@@ -63,13 +63,6 @@ async function boot() {
   const spots = [...scene.hotspots].sort((a, b) => a.tour_order - b.tour_order);
   const differences = verifiedDifferences(history, report);
   const creditText = 'The Metropolitan Museum of Art · ' + meta.creditLine;
-  const titleScreen = createTitlePage({
-    title: 'Into the Canvas',
-    subtitle: meta.title + ' · ' + meta.artist + ', ' + meta.date,
-    credit: creditText,
-    onEnter: enter,
-  });
-  titleScreen.querySelector('button').setAttribute('aria-label', 'Step inside');
   const topbar = element('header', 'topbar');
   const controls = element('div', 'controls folio-controls');
   const tourButton = button('Start tour', 'button-quiet');
@@ -77,9 +70,7 @@ async function boot() {
   const realityButton = button('Show Reality', 'button-toggle');
   realityButton.setAttribute('aria-pressed', 'false');
   const uploadLabel = 'Bring your own painting';
-  const titleUpload = button(uploadLabel, 'title-upload');
   const headerUpload = button(uploadLabel, 'header-upload');
-  titleScreen.querySelector('.folio-title-copy').append(titleUpload);
   controls.append(headerUpload, tourButton, lookButton, realityButton);
   topbar.append(element('div', 'brand', 'Into the Canvas'), controls);
   const panel = element('section', 'reality-panel folio-paper');
@@ -101,7 +92,7 @@ async function boot() {
   const dismiss = button('x', 'icon-button');
   dismiss.setAttribute('aria-label', 'Close upload');
   dialog.append(element('h2', '', uploadLabel), dismiss);
-  stage.append(titleScreen, topbar, panel, credit, uploadNote, modelStatus, dialog);
+  stage.append(topbar, panel, credit, uploadNote, modelStatus, dialog);
 
   const original = {
     imageUrl: meta.originalURL ? '/paintings/11417-hd.jpg' : '/paintings/11417.jpg',
@@ -114,7 +105,7 @@ async function boot() {
     canvas,
     createGiltFrame,
     ...original,
-    galleryVisible: () => !stage.classList.contains('is-looking'),
+    galleryVisible: () => stage.classList.contains('is-entered') && !stage.classList.contains('is-looking'),
     onFrame: ({ renderer, camera, reality }) => {
       if (curated && !looking) markers?.update();
       galleryCamera = camera;
@@ -232,8 +223,7 @@ async function boot() {
   }
 
   function enter() {
-    titleScreen.classList.add('is-dismissed');
-    titleScreen.inert = true;
+    intro.destroy();
     stage.classList.add('is-entered');
     diorama.enter();
     (curated ? tourButton : realityButton).focus({ preventScroll: true });
@@ -259,7 +249,7 @@ async function boot() {
     modelStatus.dataset.device = device;
     modelStatus.dataset.dtype = dtype;
   }
-  titleUpload.onclick = headerUpload.onclick = openUpload;
+  headerUpload.onclick = openUpload;
   dismiss.onclick = () => dialog.requestClose();
   back.onclick = async () => {
     back.disabled = true;
@@ -286,6 +276,10 @@ async function boot() {
     if (event.key !== 'Escape' || dialog.open) return;
     if (reality) setReality(false);
     else closeStory();
+  });
+  const intro = createIntro({
+    container: stage, painting: original.imageUrl, depth: original.depthUrl,
+    onBegin: startStory, onUpload: openUpload, onLookAround: lookAround,
   });
   loading.remove();
   function preload() {

@@ -9,7 +9,7 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
   --folio-accent: #714c14;
 }
 [data-mode="reality"] .stage { --folio-accent: var(--folio-lapis); }
-.stage-canvas, .hotspot-layer, .loading, .stage .folio-title-page {
+.stage-canvas, .hotspot-layer, .loading {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -23,20 +23,6 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
   font: 1.5rem var(--folio-display);
   background: #19130e;
 }
-.stage .folio-title-page {
-  z-index: 8;
-  min-height: 0;
-  padding: clamp(36px, 9vw, 150px);
-  align-content: center;
-  transition: opacity .85s, visibility .85s;
-  background: linear-gradient(90deg, #130e09f2, #1a110baf 36%, #140f0b20 74%),
-    linear-gradient(0deg, #120e0bef, transparent 38%);
-}
-.folio-title-page.is-dismissed { opacity: 0; visibility: hidden; pointer-events: none; }
-.stage .folio-title-page h1 { font-size: clamp(4rem, 8.6vw, 8.8rem); max-width: 4.4em; }
-.stage .folio-title-copy { max-width: 44vw; }
-.stage .folio-subtitle { font-size: clamp(1.25rem, 1.8vw, 1.65rem); max-width: 16em; }
-.stage .folio-credit { position: absolute; bottom: 4.5%; left: 9vw; }
 .stage:not(.is-entered) :is(.topbar, .hotspot-layer, .credit-line) { visibility: hidden; }
 .topbar, .credit-line, .reality-panel { position: absolute; z-index: 4; }
 .topbar {
@@ -159,7 +145,7 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
   to { translate: 0 0; }
 }
 .detail-index { display: none; }
-.title-upload, .upload-note button {
+.upload-note button {
   color: inherit;
   cursor: pointer;
   font: 1.08rem var(--folio-body);
@@ -168,7 +154,6 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
   background: transparent;
   border: none;
 }
-.title-upload { margin: .8rem 0 0 1.15rem; padding: 6px 0; }
 .model-status {
   position: absolute;
   z-index: 9;
@@ -178,7 +163,6 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
   font-size: .9rem;
   pointer-events: none;
 }
-.stage:not(.is-entered) .model-status { bottom: 4.5%; right: 5vw; }
 .upload-dialog {
   border: 5px double #846d44;
   width: min(440px, 94vw);
@@ -221,13 +205,6 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
 .upload-note p { margin: 0; }
 .upload-note button { color: var(--folio-lapis); font-size: 1rem; }
 @media (orientation: portrait) {
-  .stage .folio-title-page {
-    align-content: center;
-    padding: var(--painting-bottom) 8vw 8vh;
-    background: linear-gradient(0deg, #130e09 28%, #180f09aa 56%, #150c0640 90%);
-  }
-  .stage .folio-title-copy { max-width: 100%; }
-  .stage .folio-title-page h1 { max-width: none; font-size: clamp(3.35rem, 13vw, 5rem); }
   .stage.is-entered:not(.is-reality):not(.in-story) .detail-index {
     display: grid;
     position: absolute;
@@ -248,7 +225,6 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
     cursor: pointer;
   }
   .detail-index span { width: 3.2em; font: .9rem var(--folio-caps); color: #e7c889; text-align: left; }
-  .stage .folio-credit { left: 8vw; right: 8vw; font-size: .9rem; }
   .reality-panel {
     inset: calc(var(--painting-bottom) + 10px) 12px 48px;
     transform: none;
@@ -262,8 +238,6 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
   .controls button { font-size: .66rem; letter-spacing: .06em; padding-inline: .6em; }
   .credit-line { right: 3vw; font-size: .8rem; }
   .stage .model-status { bottom: 29px; right: 3vw; font-size: .8rem; }
-  .stage:not(.is-entered) .model-status { bottom: 1.9%; right: 8vw; }
-  .title-upload { display: block; margin: 12px 0 0; }
   .upload-note { display: block; }
   .upload-note button { padding: .4em 0 0; }
 }
@@ -273,16 +247,11 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
   .controls button { font-size: .64rem; letter-spacing: .03em; padding-inline: .5em; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
-  .stage .folio-title-page { padding: 24px 8vw; }
-  .stage .folio-title-page h1 { font-size: 3.2rem; }
-  .stage .folio-subtitle { font-size: 1rem; margin-block: .5em; }
-  .stage .folio-credit { font-size: .8rem; }
   .reality-panel { top: 14vh; bottom: 11vh; max-height: none; transform: none; }
   .credit-line { font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hotspot-ring { animation: none; }
-  .stage .folio-title-page { transition: none; }
 }
 
 /* The frame stays clear of the chapter transport. */
