@@ -1,0 +1,145 @@
+{
+  "id": "napoleon",
+  "name": "Napoleon Bonaparte",
+  "years": "1769–1821",
+  "statue": {
+    "typical_pose": "equestrian",
+    "known_statues": [
+      {
+        "name": "Statue de Napoléon",
+        "place": "Rouen, France"
+      }
+    ]
+  },
+  "battle": {
+    "name": "Battle of Austerlitz",
+    "date": "2 December 1805",
+    "place": "Austerlitz, Moravia",
+    "image": "battle.webp",
+    "depth": "battle-depth.webp",
+    "panorama": null,
+    "origin": {
+      "x": 0.26,
+      "y": 0.31
+    }
+  },
+  "chapters": [
+    {
+      "id": "emperors",
+      "title": "Three emperors",
+      "hook": "Who faced Napoleon at Austerlitz?",
+      "beats": [
+        "France faced a joint Russian and Austrian army."
+      ],
+      "data_source": "https://www.napoleon.org/en/magazine/places/austerlitz-2/"
+    },
+    {
+      "id": "heights",
+      "title": "The high ground",
+      "hook": "Why give the enemy a ridge?",
+      "beats": [
+        "Napoleon let the allies take the Pratzen Heights.",
+        "He left his right wing weak on purpose."
+      ],
+      "data_source": "https://www.armyupress.army.mil/Journals/Military-Review/English-Edition-Archives/March-April-2023/Lythgoe/"
+    },
+    {
+      "id": "tellnitz",
+      "title": "The line bends",
+      "hook": "What if the right wing broke?",
+      "beats": [
+        "The allies took Tellnitz.",
+        "Marshal Davout’s men arrived and stopped the advance."
+      ],
+      "data_source": "https://www.armyupress.army.mil/Journals/Military-Review/English-Edition-Archives/March-April-2023/Lythgoe/"
+    },
+    {
+      "id": "mist",
+      "title": "Out of the mist",
+      "hook": "Where was the opening?",
+      "beats": [
+        "The allies had weakened their center.",
+        "Two French divisions came out of the mist and charged up the heights."
+      ],
+      "data_source": "https://www.armyupress.army.mil/Journals/Military-Review/English-Edition-Archives/March-April-2023/Lythgoe/"
+    },
+    {
+      "id": "summit",
+      "title": "The fight for the summit",
+      "hook": "Could the allies win the ridge back?",
+      "beats": [
+        "Marshal Soult took the heights.",
+        "Kutuzov sent even the Russian Imperial Guard to try to retake them."
+      ],
+      "data_source": "https://www.napoleon.org/en/history-of-the-two-empires/timelines/austerlitz-2-december-1805-a-timeline/"
+    },
+    {
+      "id": "soldiers",
+      "title": "A message to the ranks",
+      "hook": "What did Napoleon say after victory?",
+      "beats": [
+        "On December 3, Napoleon addressed his soldiers."
+      ],
+      "quote": {
+        "text": "Soldiers! I am pleased with you.",
+        "source": "Napoleon, proclamation after Austerlitz",
+        "url": "https://www.napoleon.org/en/history-of-the-two-empires/articles/proclamation-after-austerlitz-12-frimaire-an-xiv-3-december-1805/"
+      },
+      "data_source": "https://www.napoleon.org/en/history-of-the-two-empires/articles/proclamation-after-austerlitz-12-frimaire-an-xiv-3-december-1805/"
+    }
+  ],
+  "legacy": [
+    {
+      "id": "truce",
+      "text": "France and Austria signed an armistice on December 6.",
+      "sources": [
+        {
+          "title": "Fondation Napoléon · Campaign timeline",
+          "url": "https://www.napoleon.org/en/history-of-the-two-empires/timelines/austerlitz-2-december-1805-a-timeline/",
+          "quote": "Armistice signed between France and Austria",
+          "kind": "institutional"
+        },
+        {
+          "title": "Fondation Napoléon · Austerlitz",
+          "url": "https://www.napoleon.org/en/magazine/places/austerlitz-2/",
+          "quote": "ended in a victory for Napoleon, with the signing of an armistice on 6th December 1805",
+          "kind": "institutional"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "peace",
+      "text": "On December 26, France and Austria made peace at Pressburg.",
+      "sources": [
+        {
+          "title": "Fondation Napoléon · Campaign timeline",
+          "url": "https://www.napoleon.org/en/history-of-the-two-empires/timelines/austerlitz-2-december-1805-a-timeline/",
+          "quote": "Treaty of Presbourg betwen France and Austria",
+          "kind": "institutional"
+        },
+        {
+          "title": "Fondation Napoléon · Austerlitz",
+          "url": "https://www.napoleon.org/en/magazine/places/austerlitz-2/",
+          "quote": "the Pressburg peace treaty in Bratislava (Pressburg is the old name for Bratislava) on 26th December",
+          "kind": "institutional"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "memorial",
+      "text": "The Cairn of Peace now honors the people who died at Austerlitz.",
+      "sources": [
+        {
+          "title": "Museum of the Brno Region · Cairn of Peace",
+          "url": "https://mohylamiru.muzeumbrnenska.cz/en/peace-memorial/basic-information",
+          "quote": "The Cairn of Peace Memorial (Mohyla míru) was built to honor the victims of the Battle of Austerlitz",
+          "kind": "institutional"
+        }
+      ],
+      "verified": true
+    }
+  ],
+  "imagery_note": "Battle scene imagined from the historical record; not a historical image."
+}

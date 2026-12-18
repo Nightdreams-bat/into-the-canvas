@@ -1,0 +1,129 @@
+{
+  "id": "joan-of-arc",
+  "name": "Joan of Arc",
+  "years": "c. 1412–1431",
+  "statue": {
+    "typical_pose": "equestrian",
+    "known_statues": [
+      {
+        "name": "Jeanne d’Arc",
+        "place": "Place du Martroi, Orléans, France"
+      }
+    ]
+  },
+  "battle": {
+    "name": "Siege of Orléans",
+    "date": "12 October 1428 – 8 May 1429",
+    "place": "Orléans, France",
+    "image": "battle.webp",
+    "depth": "battle-depth.webp",
+    "panorama": null,
+    "origin": {
+      "x": 0.28,
+      "y": 0.29
+    }
+  },
+  "chapters": [
+    {
+      "id": "walls",
+      "title": "Behind the walls",
+      "hook": "How long could Orléans hold out?",
+      "beats": [
+        "The English laid siege on October 12, 1428.",
+        "The defenders held on for months."
+      ],
+      "data_source": "https://royalarmouries.org/objects-and-stories/stories/the-hundred-years-war-1337-1453"
+    },
+    {
+      "id": "arrival",
+      "title": "A way in",
+      "hook": "Even under siege, the city could still receive help.",
+      "beats": [
+        "On April 29, 1429, Joan entered Orléans with about 200 men-at-arms."
+      ],
+      "data_source": "https://royalarmouries.org/objects-and-stories/stories/the-hundred-years-war-1337-1453"
+    },
+    {
+      "id": "letter",
+      "title": "A letter in flight",
+      "hook": "How do you send a letter into an enemy fort?",
+      "beats": [
+        "On May 5, Joan called on the English to leave.",
+        "A crossbowman shot her message into Les Tourelles."
+      ],
+      "quote": {
+        "text": "leave your fortresses and go back to your own country",
+        "source": "Joan’s letter of May 5, as recalled by Jean Pasquerel",
+        "url": "https://archive.joan-of-arc.org/joanofarc_letter_May_5_1429.html"
+      },
+      "data_source": "https://archive.joan-of-arc.org/joanofarc_letter_May_5_1429.html"
+    },
+    {
+      "id": "fort",
+      "title": "Les Tourelles",
+      "hook": "What happened two days later?",
+      "beats": [
+        "On May 7, Joan’s troops took the fort."
+      ],
+      "data_source": "https://www.orleans.fr/fetes-de-jeanne-d-arc/presentation"
+    },
+    {
+      "id": "departure",
+      "title": "The next day",
+      "hook": "Would the English stay?",
+      "beats": [
+        "On May 8, the English withdrew.",
+        "The siege was over."
+      ],
+      "data_source": "https://www.orleans.fr/fetes-de-jeanne-d-arc/presentation"
+    }
+  ],
+  "legacy": [
+    {
+      "id": "initiative",
+      "text": "The victory broke the English advantage in the Hundred Years’ War.",
+      "sources": [
+        {
+          "title": "Royal Armouries · The Hundred Years’ War",
+          "url": "https://royalarmouries.org/objects-and-stories/stories/the-hundred-years-war-1337-1453",
+          "quote": "The French, rallied by Joan of Arc, claimed a major victory that reversed English ascendancy.",
+          "kind": "institutional"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "crown",
+      "text": "After Orléans, towns surrendered to Joan. The way opened for Charles VII to be crowned at Reims.",
+      "sources": [
+        {
+          "title": "Royal Armouries · Joan of Arc",
+          "url": "https://royalarmouries.org/objects-and-stories/stories/the-hundred-years-war-1337-1453",
+          "quote": "Many places surrendered to her, allowing the Dauphin to enter the traditional crowning place of Reims and to be crowned as Charles VII",
+          "kind": "institutional"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "festival",
+      "text": "Orléans still celebrates its deliverance each year with a festival for Joan.",
+      "sources": [
+        {
+          "title": "Ville d’Orléans · Fêtes de Jeanne d’Arc",
+          "url": "https://www.orleans.fr/fetes-de-jeanne-d-arc/presentation",
+          "quote": "Comme chaque année, Orléans s'apprête à célébrer son histoire et l'héritage de Jeanne d'Arc",
+          "kind": "institutional"
+        },
+        {
+          "title": "Ville d’Orléans · Origins of the festival",
+          "url": "https://www.orleans.fr/fetes-de-jeanne-d-arc/presentation",
+          "quote": "Depuis cette date, les Fêtes de Jeanne d’Arc, inscrites depuis 2018 au Patrimoine culturel immatériel de la France, perpétuent cette mémoire",
+          "kind": "institutional"
+        }
+      ],
+      "verified": true
+    }
+  ],
+  "imagery_note": "Battle scene imagined from the historical record; not a historical image."
+}
