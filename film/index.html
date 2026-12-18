@@ -9,4 +9,4 @@ body{margin:0;background:#000;display:grid;place-items:center;height:100vh}
 canvas{width:min(100vw,177.77778vh);height:auto}
 </style>
 <canvas width="1920" height="1080"></canvas>
-<script type="module" src="timeline.js"></script></html>
+<script type="module">await import(new URLSearchParams(location.search).has('statue')?'./statue.js':'./timeline.js')</script></html>

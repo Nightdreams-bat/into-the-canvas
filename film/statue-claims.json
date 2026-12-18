@@ -1,0 +1,110 @@
+{
+  "history": [
+    {
+      "branch": "Night/canvas-battles-a",
+      "file": "public/leaders/washington/leader.json",
+      "id": "washington",
+      "name": "George Washington",
+      "battle": "Battle of Trenton",
+      "field": "chapters.0.beats.0",
+      "text": "Washington leads his men across the icy Delaware.",
+      "url": "https://www.battlefields.org/learn/revolutionary-war/battles/trenton"
+    },
+    {
+      "branch": "Night/canvas-battles-a",
+      "file": "public/leaders/prince-eugene/leader.json",
+      "id": "prince-eugene",
+      "name": "Prince Eugene of Savoy",
+      "battle": "Battle of Zenta",
+      "field": "chapters.2.beats.0",
+      "text": "A bridge rests on boats in the river.",
+      "url": "https://islamansiklopedisi.org.tr/zenta"
+    },
+    {
+      "branch": "Night/canvas-battles-b",
+      "file": "public/leaders/joan-of-arc/leader.json",
+      "id": "joan-of-arc",
+      "name": "Joan of Arc",
+      "battle": "Siege of Orléans",
+      "field": "chapters.3.beats.0",
+      "text": "On May 7, Joan’s troops took the fort.",
+      "url": "https://www.orleans.fr/fetes-de-jeanne-d-arc/presentation"
+    },
+    {
+      "branch": "Night/canvas-battles-b",
+      "file": "public/leaders/napoleon/leader.json",
+      "id": "napoleon",
+      "name": "Napoleon Bonaparte",
+      "battle": "Battle of Austerlitz",
+      "field": "chapters.1.beats.0",
+      "text": "Napoleon let the allies take the Pratzen Heights.",
+      "url": "https://www.armyupress.army.mil/Journals/Military-Review/English-Edition-Archives/March-April-2023/Lythgoe/"
+    },
+    {
+      "branch": "Night/canvas-battles-b",
+      "file": "public/leaders/napoleon/leader.json",
+      "id": "napoleon",
+      "name": "Napoleon Bonaparte",
+      "battle": "Battle of Austerlitz",
+      "field": "legacy.2.text",
+      "text": "The Cairn of Peace now honors the people who died at Austerlitz.",
+      "url": "https://mohylamiru.muzeumbrnenska.cz/en/peace-memorial/basic-information"
+    }
+  ],
+  "photos": [
+    {
+      "file": "reference-201087972.jpg",
+      "title": "George Washington, Paris 01.jpg",
+      "author": "HJ Mitchell",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:George_Washington,_Paris_01.jpg",
+      "changes": "Cropped, color graded and animated for the film."
+    },
+    {
+      "file": "reference-15826042.jpg",
+      "title": "George Washington statue, Boston Public Garden - DSC09328.JPG",
+      "author": "Daderot",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:George_Washington_statue,_Boston_Public_Garden_-_DSC09328.JPG",
+      "changes": "Cropped, color graded and animated for the film."
+    }
+  ],
+  "recognition": {
+    "branch": "Night/canvas-statue",
+    "source": "src/statue/worker.js",
+    "detail": "Browser inference via WASM after model download. Camera and scan graphics illustrate recognition. The Paris and Boston photos depict different Washington monuments."
+  },
+  "imagery": "Battle paintings are imagined interpretations. See imagery_note in each leader.json.",
+  "verification": {
+    "verbatimLines": 5,
+    "blackdetect": "d=0.3:pix_th=0.05",
+    "outputs": [
+      {
+        "file": "statue-film.mp4",
+        "bytes": 29343743,
+        "duration": 37.5,
+        "width": 1920,
+        "height": 1080,
+        "frames": 1125,
+        "fps": "30/1",
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "black": []
+      },
+      {
+        "file": "statue-film-vertical.mp4",
+        "bytes": 28179508,
+        "duration": 37.5,
+        "width": 1080,
+        "height": 1920,
+        "frames": 1125,
+        "fps": "30/1",
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "black": []
+      }
+    ]
+  }
+}

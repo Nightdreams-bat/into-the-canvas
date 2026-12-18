@@ -49,3 +49,20 @@ The full-resolution painting comes from `11417-hd.jpg`, the larger version of `1
 The claim ledger records the evidence for the numbers, quotation, and historical comparison. The judge measured a median interval of 16.7 ms at 1280 × 720, which rounds to 60 fps. The eight checks count rendered links in context, with one URL used twice. No test establishes zero invented facts. The production credit follows the documented completed Astra work in `docs/submission.md`. The GPT-6.3 history run was interrupted.
 
 The final verifier checks the source ledger, frame count, codec, frame rate, resolution and black intervals of all three encodes. It checks the form copy against 50,000,000 bytes and exports nine full-size stills from the landscape master, a contact sheet, a copy of the ledger and `verification.json` into OUT.
+
+## Statues come alive
+
+The second film runs for 60 beats at 96 bpm. It uses the same browser and encoder with a separate timeline, score and claim ledger. From the worktree root, run these commands with sibling checkouts of `canvas-battles-a`, `canvas-battles-b`, `canvas-statue` and `canvas-reveal`. Set BATTLES_A, BATTLES_B, STATUE or REVEAL to supply alternative checkout paths.
+
+```powershell
+node film/statue-stage.mjs --statue-stage
+python -B film/statue-score.py
+node film/statue-verify.mjs --claims
+node film/render.mjs --statue --render --rough
+node film/render.mjs --statue --render
+node film/statue-verify.mjs
+```
+
+The rough review files use 4 fps at half resolution. Submit `statue-film.mp4` or `statue-film-vertical.mp4`. The final verifier refreshes `statue-claims.json` with both video checks and writes six frames to `statue-stills`. With the preview server running, inspect [the reveal](http://127.0.0.1:8337/?statue&t=12.7) or [the portrait version](http://127.0.0.1:8337/?statue&vertical&t=12.7).
+
+The opening pairs HJ Mitchell’s nighttime Paris photograph with Daderot’s Boston bronze. The phone and scan are motion graphics illustrating local inference. See the [photo credits and sources](statue-claims.json) for the license links, edits and chapter references. The shader uses the project’s depth-weighted distance field from the eye, with a tighter gold edge for the close-up. The four battle paintings are labeled as imagined. The timeline reads the history and legacy text from the ledger, and verification compares it with the original chapter files.

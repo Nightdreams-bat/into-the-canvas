@@ -8,6 +8,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 const here=fileURLToPath(new URL('.',import.meta.url))
 const {chromium}=createRequire(app+'/package.json')('playwright')
+const statue=process.argv.includes('--statue'),rough=statue&&process.argv.includes('--rough')
+const fps=rough?4:30,base=statue?'statue-film'+(rough?'-rough':''):'into-the-canvas-film'
 const server=createServer((req,res)=>{
  let name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
  if(!/^(assets\/)?[a-zA-Z0-9._-]+$/.test(name)){res.writeHead(404).end();return}
@@ -27,7 +29,7 @@ if(!serve){
  const page=await browser.newPage({viewport:{width:1920,height:1080}})
  page.on('pageerror',console.error)
  page.on('console',m=>{if(m.type()==='error')console.error(m.text())})
- await page.goto(host+'/?t=0&both')
+ await page.goto(host+'/?t=0&both'+(statue?'&statue':''))
  await page.waitForFunction(()=>window.ready,null,{timeout:15000})
  const start=Date.now()
  async function frame(t){
@@ -38,17 +40,22 @@ if(!serve){
    return data.map(d=>Buffer.from(d,'base64'))
  }
  if(process.argv.includes('--render')){
-  const encoders=['','-vertical','-small'].map(suffix=>spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-threads','2','-i','-','-i',out+'/score.wav','-vf','scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-threads','3','-crf','18',...(suffix==='-small'?['-maxrate','7500k','-bufsize','12000k']:[]),'-c:a','aac','-b:a','224k','-movflags','+faststart',out+'/into-the-canvas-film'+suffix+'.mp4'],{stdio:['pipe','ignore','inherit']}))
+  const encoders=(statue?['','-vertical']:['','-vertical','-small']).map(suffix=>spawn('ffmpeg',[
+    '-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-threads','2','-i','-',
+    '-i',out+(statue?'/statue-score.wav':'/score.wav'),'-vf','scale='+(rough?'iw/2:ih/2:':'')+'in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p',
+    '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset',rough?'veryfast':'fast','-threads','3','-crf','18',
+    ...(suffix==='-small'||statue?['-maxrate',statue?'9000k':'7500k','-bufsize','12000k']:[]),
+    '-c:a','aac','-b:a','224k','-movflags','+faststart',out+'/'+base+suffix+'.mp4'],{stdio:['pipe','ignore','inherit']}))
   const done=Promise.all(encoders.map(e=>once(e,'exit')))
-  for(let i=0;i<1350;i++){
-    const data=await frame(i/30)
+  for(let i=0;i<(statue?37.5:45)*fps;i++){
+    const data=await frame(i/fps)
     await Promise.all(encoders.map(async (enc,k)=>{if(!enc.stdin.write(data[k%2]))await once(enc.stdin,'drain')}))
     if(i%90===0)console.log(i,Date.now()-start)
   }
   encoders.forEach(e=>e.stdin.end())
   if((await done).some(([code])=>code!==0))throw Error('encoding failed')
  }else{
-  const times=process.argv.slice(2).map(Number)
+  const times=process.argv.slice(2).filter(s=>!s.startsWith('--')).map(Number)
   for(const t of times)(await frame(t)).forEach((data,k)=>fs.writeFileSync(out+'/test'+(k?'v':'')+t+'.jpg',data))
   console.log(times.length,'frames',Date.now()-start,'ms')
  }
