@@ -1,0 +1,100 @@
+/* Import once. Components use folio-* classes. Utilities: .folio-paper,
+   .folio-label, .folio-smallcaps, .folio-hotspot, .folio-controls and
+   .folio-gilded. Set data-mode="reality" on the component or an ancestor. */
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/eb-garamond/latin-400.css';
+@import '@fontsource/eb-garamond/latin-400-italic.css';
+@import '@fontsource/cinzel/latin-500.css';
+
+:root {
+  --folio-paper: #f3eddf;
+  --folio-ink: #292a23;
+  --folio-rubric: #9c3928;
+  --folio-lapis: #26457a;
+  --folio-accent: var(--folio-rubric);
+  --folio-rule: #9f998b;
+  --folio-gold: #b8892b;
+  --folio-display: 'Cormorant Garamond', Georgia, serif;
+  --folio-body: 'EB Garamond', Georgia, serif;
+  --folio-caps: Cinzel, Georgia, serif;
+  --folio-ratio: 1.25;
+  --folio-base: 1rem;
+  --folio-small: calc(var(--folio-base) / var(--folio-ratio));
+  --folio-lead: calc(var(--folio-base) * var(--folio-ratio));
+  --folio-subhead: calc(var(--folio-lead) * var(--folio-ratio));
+  --folio-head: calc(var(--folio-subhead) * var(--folio-ratio));
+  --canon-unit: calc(100% / 18);
+  --canon-inner: calc(2 * var(--canon-unit));
+  --canon-top: calc(3 * var(--canon-unit));
+  --canon-outer: calc(4 * var(--canon-unit));
+  --canon-bottom: calc(6 * var(--canon-unit));
+  --folio-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .28 0 0 0 0 .23 0 0 0 0 .15 .10 0 0 0 0'/%3E%3C/filter%3E%3Cpath fill='%23000' d='M0 0h170v170H0z' filter='url(%23n)'/%3E%3C/svg%3E");
+  --folio-leaf: linear-gradient(109deg,#c59b56,#ead69b 37%,#c9a65f 68%,#e0c386);
+}
+[data-mode="reality"] { --folio-paper: #e8ebea; --folio-accent: var(--folio-lapis); }
+.folio-paper,.folio-card,.folio-hotspot,.folio-controls {
+  background: var(--folio-grain),var(--folio-paper);
+  color: var(--folio-ink);
+  font-family: var(--folio-body);
+  font-variant-numeric: oldstyle-nums;
+}
+.folio-title-page,.folio-card,.folio-card *, .folio-gilded { box-sizing: border-box; }
+.folio-label,.folio-controls button,.folio-credit {
+  font: 500 var(--folio-small)/1.4 var(--folio-caps);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.folio-label { color: var(--folio-accent); }
+.folio-smallcaps { font-variant-caps: small-caps; }
+.folio-card {
+  position: relative; display: flow-root;
+  box-shadow: inset 0 0 0 1px #423b2a38;
+  font-size: var(--folio-lead); line-height: 1.45; overflow-wrap: anywhere;
+}
+.folio-text-block { padding: var(--canon-top) var(--canon-outer) var(--canon-bottom) var(--canon-inner); }
+.folio-card::before,.folio-title-page::before {
+  content: ''; position: absolute; inset: 8px; border: 1px solid #736d5b50;
+  pointer-events: none;
+}
+.folio-card h2 { font: 500 clamp(2rem,4vw,3.8rem)/1 var(--folio-display); letter-spacing: -.035em; margin: .25em 0; }
+.folio-card h3 { margin: 1.6em 0 .25em; }
+.folio-card p { margin: 0 0 .8em; }
+.folio-card .folio-deck,.folio-notes blockquote { font-style: italic; }
+.folio-rule { margin: 1.1em 0; border: 0; border-top: 3px double var(--folio-rule); }
+.folio-fleuron { width: 5rem; height: auto; color: var(--folio-accent); }
+.folio-text-block > .folio-fleuron { display: block; margin: 1.4em auto 0; }
+.folio-initial { float: left; width: 1.2em; height: 1.2em; margin: .03em .12em 0 0;
+  display: grid; place-items: center; position: relative; font: 500 3.625em/1 var(--folio-display);
+  color: #742919; background: var(--folio-grain),var(--folio-leaf); border: 3px double #825e34; }
+.folio-initial svg { position: absolute; bottom: 0; width: 86%; color: #744827; }
+.folio-story { display: flow-root; white-space: pre-line; }
+.folio-notes { border-inline-start: 2px solid var(--folio-lapis); padding-inline-start: .8em; font-size: var(--folio-base); }
+.folio-notes blockquote { margin: .3em 0 1em; }
+.folio-card a,.folio-paper a { color: var(--folio-lapis); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--folio-gold); outline-offset: 3px; box-shadow: 0 0 0 7px #231f19; }
+.folio-controls { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--folio-rule); }
+.folio-controls button,.folio-hotspot { cursor: pointer; border: 0; padding: .65em .9em; }
+.folio-controls button { background: transparent; color: var(--folio-ink); }
+.folio-controls [aria-pressed="true"],.folio-controls [aria-current="step"] { background: var(--folio-accent); color: #fff; }
+.folio-hotspot { border: 1px solid var(--folio-rule); font-size: var(--folio-base); }
+.folio-title-page { position: relative; display: grid; align-content: end;
+  min-height: min(42rem,85svh); padding: clamp(2.2rem,6vw,6rem);
+  color: #fff8e9; background: linear-gradient(90deg,rgba(18,23,20,.85),rgba(17,21,19,.49) 51%,transparent 90%),linear-gradient(0deg,#111813cc,transparent 58%);
+}
+.folio-title-page::before { border: 3px double #fff4d85e; inset: 12px; }
+.folio-title-copy { max-width: 37rem; }
+.folio-title-copy > svg { color: #f1e4c9; }
+.folio-title-page h1 { font: 500 clamp(3.2rem,6.4vw,6.8rem)/.93 var(--folio-display); letter-spacing: -.045em; text-wrap: balance; margin: .25em 0; }
+.folio-subtitle { font: italic var(--folio-lead)/1.35 var(--folio-body); margin: .8em 0 1.3em; }
+.folio-credit { font: italic var(--folio-base)/1.3 var(--folio-body); text-transform: none; letter-spacing: 0; margin: 1.7em 0 0; }
+.folio-gilded { color: #302315; font: 500 var(--folio-base)/1.3 var(--folio-caps);
+  cursor: pointer; padding: .75em 1.3em; border: 3px double #604421;
+  background: linear-gradient(110deg,transparent 38%,#fff5cd9e 50%,transparent 62%) 100% 0 / 300% 100%,var(--folio-leaf);
+  transition: background-position .65s ease; }
+.folio-gilded::after { content: ' →'; margin-left: .5em; }
+.folio-gilded:hover { background-position: 0 0,center; }
+@media (prefers-reduced-motion: reduce) { .folio-gilded,.folio-gilded:hover { transition: none; background-position: center; } }
+@media(max-width:600px) {
+  .folio-title-page { background: linear-gradient(0deg,#131813ee,#161a16a8 60%,transparent); }
+  .folio-title-page h1 { font-size: clamp(2.8rem,13vw,4.2rem); }
+}

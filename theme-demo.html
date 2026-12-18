@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Into the Canvas · Gallery folio</title>
+<link rel="stylesheet" href="/src/theme/renaissance.css">
+<style>
+*{box-sizing:border-box}body{margin:0}header,main{max-width:1536px;margin:auto;padding-inline:clamp(16px,4vw,70px)}header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:19px;border-bottom:3px double var(--folio-rule)}
+.wordmark{font:500 clamp(1.45rem,3vw,2.4rem)/1 var(--folio-display);letter-spacing:-.04em}.wordmark i{color:var(--folio-accent)}
+main{padding-block:26px 64px}#plate{background:#242823 url('/paintings/11417.jpg') center 44% / cover;box-shadow:0 6px 16px #2c201723}
+#plate .folio-title-page{min-height:clamp(370px,54vw,535px)}.spread-heading{margin:38px 0 16px;padding-bottom:12px;border-bottom:3px double var(--folio-rule);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.spread-heading h2{margin:0;font:500 var(--folio-head)/1 var(--folio-display)}
+.spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+#study{margin:32px 0 0;position:relative;background:#272b28;overflow:hidden}#study canvas{display:block;width:100%;height:280px}
+#study button{position:absolute;bottom:15%;left:50%;transform:translateX(-50%)}
+@media(max-width:650px){header{padding-block:15px}.folio-controls button{font-size:.67rem}.spread{grid-template-columns:1fr}#plate .folio-title-page{min-height:435px}#plate{background-position:61% center}main{padding-top:16px}}
+</style></head>
+<body class="folio-paper">
+<header><div class="wordmark">Into <i>the</i> Canvas</div><div class="folio-controls" role="group" aria-label="Viewing mode"><button data-view="painting">Painting</button><button data-view="reality">Reality</button></div></header>
+<main><div id="plate"></div><div class="spread-heading"><h2 id="notes" tabindex="-1">Gallery notes</h2><div class="folio-controls" role="group" aria-label="Tour"></div></div><div class="spread"></div><figure id="study" aria-label="Gilt frame study"><canvas aria-label="Carved gilt frame around a painting detail"></canvas><button class="folio-hotspot">¶ &nbsp; The river</button></figure></main>
+<script type="module">
+import * as THREE from 'three';
+import {createGiltFrame} from './src/theme/frame.js';
+import {createTitlePage} from './src/theme/title-page.js';
+import {createStoryCard,createDifferenceCard} from './src/theme/folio-card.js';
+import {toRoman} from './src/theme/ornaments.js';
+const $=s=>document.querySelector(s);
+function mode(value){
+  document.documentElement.dataset.mode=value;
+  for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===value));
+}
+for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>mode(button.dataset.view);
+mode(new URLSearchParams(location.search).get('mode')==='reality'?'reality':'painting');
+$('#plate').append(createTitlePage({title:'Washington Crossing the Delaware',subtitle:'Emanuel Leutze, 1851',credit:'The Metropolitan Museum of Art · Gift of John Stewart Kennedy, 1897',onEnter:()=>$('#notes').focus()}));
+const cards=[createStoryCard({label:'The river',who_or_what:'A study in reflected light',story:'Along the water, a narrow band of light catches the edge of the ice. Follow its broken line across the foreground to the darker hull of the boat.',order:1}),
+createDifferenceCard({topic:'Reading the sky',painting_shows:'Clouds open above the distant shore.',history_says:'The collection record dates this canvas to 1851.',sources:[{title:'The Metropolitan Museum of Art',url:'https://www.metmuseum.org/art/collection/search/11417',quote:'Gift of John Stewart Kennedy, 1897'}],confidence:'High'})];
+$('.spread').append(...cards);
+const tour=$('[aria-label="Tour"]');
+function select(i){for(const [n,b] of [...tour.children].entries())b.setAttribute('aria-current',n===i?'step':'false');cards[i].tabIndex=-1;cards[i].focus();}
+cards.forEach((card,i)=>{const b=document.createElement('button');b.textContent=toRoman(i+1);b.setAttribute('aria-label',b.textContent+' · '+card.querySelector('h2').textContent);b.setAttribute('aria-current',i===0?'step':'false');b.onclick=()=>select(i);tour.append(b);});
+$('.folio-hotspot').onclick=()=>select(0);
+const canvas=$('canvas'), renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x272b28);
+const camera=new THREE.OrthographicCamera();camera.position.set(0,0,5);
+const frame=createGiltFrame(THREE,3.8,1.65);scene.add(frame);
+const img=await new THREE.TextureLoader().loadAsync('/paintings/11417.jpg');img.colorSpace=THREE.SRGBColorSpace;
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(3.8,1.65),new THREE.MeshBasicMaterial({map:img})));
+const key=new THREE.DirectionalLight(0xffe6bc,4);key.position.set(-2,3,5);scene.add(key,new THREE.AmbientLight(0xffefd7,1));
+function draw(){const ratio=canvas.clientWidth/canvas.clientHeight,half=Math.max(1.07,2.15/ratio);Object.assign(camera,{left:-half*ratio,right:half*ratio,top:half,bottom:-half});camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.render(scene,camera);}
+new ResizeObserver(draw).observe(canvas);draw();document.body.dataset.ready='true';
+</script></body></html>
