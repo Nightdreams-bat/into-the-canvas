@@ -1,0 +1,98 @@
+[
+  {
+    "id": "dawn",
+    "screen": "This dawn is wrong.",
+    "source": "public/data/11417-history.json",
+    "field": "differences.0.history_says",
+    "contains": "The army crossed on Christmas night.",
+    "note": "The pictured light conflicts with the time of the crossing. No general claim about most stories."
+  },
+  {
+    "id": "chapter",
+    "screen": "Chapter I",
+    "source": "public/data/11417-scene.json",
+    "field": "hotspots.0.tour_order",
+    "equals": 1,
+    "note": "Washington. The Roman numeral is embedded in the chapter and wipe screenshots."
+  },
+  {
+    "id": "chapter-text",
+    "screen": "What’s wrong with this light? Gold light falls on his face. The army crossed in darkness.",
+    "source": "src/chapters.js",
+    "field": "chapters.washington.lines",
+    "contains": ["What’s wrong with this light?", "Gold light falls on his face.", "The army crossed in darkness."]
+  },
+  {
+    "id": "quote",
+    "screen": "pass'd the River on Christmass night with allmost infinite difficulty",
+    "source": "public/data/11417-history.json",
+    "field": "differences.0.sources.0.quote",
+    "note": "Original wording and spelling across two cards. The typeset apostrophe in pass’d is displayed as the straight apostrophe requested in the brief."
+  },
+  {
+    "id": "attribution",
+    "screen": "Henry Knox, 1776",
+    "source": "public/data/11417-history.json",
+    "field": "differences.0.sources.0.title",
+    "equals": "Henry Knox to Lucy Knox, December 28, 1776"
+  },
+  {
+    "id": "links",
+    "screen": "8/8 links verified",
+    "source": "tests/judge-results.json",
+    "field": "checks.3.detail",
+    "equals": "8 rendered, 8 verified",
+    "note": "Eight rendered claim and link pairs. One URL supports two claims. Rolling digits are counter animation."
+  },
+  {
+    "id": "report",
+    "screen": "8/8 links verified",
+    "source": "public/data/11417-sources-report.json",
+    "field": "passing",
+    "equals": 8,
+    "denominator": "checked"
+  },
+  {
+    "id": "fps",
+    "screen": "60 fps",
+    "source": "tests/judge-results.json",
+    "field": "frame_time_ms",
+    "note": "Rounded reciprocal of median frame interval. Rolling digits are animation. This describes the tested app, not film playback or guaranteed performance."
+  },
+  {
+    "id": "viewport",
+    "screen": "1280×720 median",
+    "source": "tests/judge-results.json",
+    "field": "checks.5.name",
+    "equals": "Median frame time at 1280x720"
+  },
+  {
+    "id": "panorama",
+    "screen": "Imagined from the record.",
+    "source": "docs/submission.md",
+    "field": "Description",
+    "contains": "imagined from the historical record"
+  },
+  {
+    "id": "depth",
+    "screen": "3D on your device.",
+    "source": "tests/judge-results.json",
+    "field": "checks",
+    "test": "Paste switches to a local 3D portrait within 5 seconds",
+    "note": "Depth relief of a pasted image. The recording skips part of the wait."
+  },
+  {
+    "id": "local",
+    "screen": "Your image stays on this device.",
+    "source": "docs/submission.md",
+    "field": "Description",
+    "contains": "Your image stays in the browser."
+  },
+  {
+    "id": "credit",
+    "screen": "Built with Codex · GPT-6.2 Astra",
+    "source": "docs/submission.md",
+    "field": "How Astra was used",
+    "contains": "Built with Codex. GPT-6.2 Astra handled smoke checks and preliminary scene analysis."
+  }
+]

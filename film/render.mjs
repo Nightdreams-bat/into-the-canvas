@@ -1,0 +1,56 @@
+import {app,out,assets} from './stage.mjs'
+import {createServer} from 'node:http'
+import {createRequire} from 'node:module'
+import {fileURLToPath} from 'node:url'
+import {once} from 'node:events'
+import {spawn} from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+const here=fileURLToPath(new URL('.',import.meta.url))
+const {chromium}=createRequire(app+'/package.json')('playwright')
+const server=createServer((req,res)=>{
+ let name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
+ if(!/^(assets\/)?[a-zA-Z0-9._-]+$/.test(name)){res.writeHead(404).end();return}
+ const file=name.startsWith('assets/')?path.join(assets,path.basename(name)):path.join(here,name)
+ if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return}
+ res.setHeader('content-type',({'.js':'text/javascript','.html':'text/html','.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png'})[path.extname(file)]||'application/octet-stream')
+ fs.createReadStream(file).pipe(res)
+})
+const serve=process.argv.includes('--serve')
+server.listen(serve?8337:0,'127.0.0.1')
+await once(server,'listening')
+const host='http://127.0.0.1:'+server.address().port
+console.log(host)
+if(!serve){
+ const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--disable-background-timer-throttling']})
+ try{
+ const page=await browser.newPage({viewport:{width:1920,height:1080}})
+ page.on('pageerror',console.error)
+ page.on('console',m=>{if(m.type()==='error')console.error(m.text())})
+ await page.goto(host+'/?t=0&both')
+ await page.waitForFunction(()=>window.ready,null,{timeout:15000})
+ const start=Date.now()
+ async function frame(t){
+   const data=await page.evaluate(async t=>{
+     await window.seek(t)
+     return [document.querySelector('canvas'),window.portrait].map(canvas=>canvas.toDataURL('image/jpeg',.965).split(',')[1])
+   },t)
+   return data.map(d=>Buffer.from(d,'base64'))
+ }
+ if(process.argv.includes('--render')){
+  const encoders=['','-vertical'].map(suffix=>spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-threads','2','-i','-','-i',out+'/score.wav','-vf','scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-threads','3','-crf','18','-c:a','aac','-b:a','224k','-movflags','+faststart',out+'/into-the-canvas-film'+suffix+'.mp4'],{stdio:['pipe','ignore','inherit']}))
+  const done=Promise.all(encoders.map(e=>once(e,'exit')))
+  for(let i=0;i<1350;i++){
+    const data=await frame(i/30)
+    await Promise.all(encoders.map(async (enc,k)=>{if(!enc.stdin.write(data[k]))await once(enc.stdin,'drain')}))
+    if(i%90===0)console.log(i,Date.now()-start)
+  }
+  encoders.forEach(e=>e.stdin.end())
+  if((await done).some(([code])=>code!==0))throw Error('encoding failed')
+ }else{
+  const times=process.argv.slice(2).map(Number)
+  for(const t of times)(await frame(t)).forEach((data,k)=>fs.writeFileSync(out+'/test'+(k?'v':'')+t+'.jpg',data))
+  console.log(times.length,'frames',Date.now()-start,'ms')
+ }
+ }finally{await browser.close();server.close()}
+}
