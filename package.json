@@ -17,7 +17,8 @@
     "verify-quotes": "node scripts/verify-quotes.mjs",
     "ingest": "node scripts/ingest.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "judge": "node tests/judge.mjs"
+    "judge": "node tests/judge.mjs",
+    "deploy": "npx vercel --prod"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2",
