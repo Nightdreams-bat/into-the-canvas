@@ -18,6 +18,7 @@ for(const entry of claims){
  if(equals!==undefined)assert.equal(value,equals,id)
  if(contains)for(const term of [contains].flat())assert(value.includes(term),term)
  if(entry.test)assert(value.some(c=>c.name===entry.test&&c.pass),id)
+ if(id==='deployment')assert.equal(script.split(screen).length-1,2)
  if(id==='quote'){
    assert.equal(value.replaceAll('’',"'"),screen)
    assert(json.differences[0].sources[0].verified)
@@ -38,9 +39,11 @@ for(const entry of claims){
 console.log('Verified claims:',claims.length)
 if(!process.argv.includes('--claims')){
  const reports=[]
- for(const vertical of [false,true]){
-   const file=out+'/into-the-canvas-film'+(vertical?'-vertical':'')+'.mp4'
+ for(const suffix of ['-small','','-vertical']){
+   const vertical=suffix==='-vertical'
+   const file=out+'/into-the-canvas-film'+suffix+'.mp4'
    const {streams,format}=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',file]))
+   if(suffix==='-small')assert(+format.size<50_000_000,'Upload exceeds size limit')
    const v=streams.find(s=>s.codec_type==='video')
    assert.equal(v.width,vertical?1080:1920)
    assert.equal(v.height,vertical?1920:1080)
@@ -56,7 +59,7 @@ if(!process.argv.includes('--claims')){
    assert(black.every(([start,stop])=>start>=0&&stop<=.5),JSON.stringify(black))
    reports.push({file,bytes:+format.size,duration:+format.duration,width:v.width,height:v.height,frames:+v.nb_frames,fps:v.avg_frame_rate,codec:v.codec_name,pixel_format:v.pix_fmt,black})
    console.log(reports.at(-1))
-   if(!vertical){
+   if(!suffix){
      const picks=[1.9,5.7,9.1,18.9,22.9,29.9,37.4,39.55,44.3]
      fs.mkdirSync(out+'/stills',{recursive:true})
      for(const [i,t] of picks.entries())execFileSync('ffmpeg',['-loglevel','error','-y','-threads','2','-ss',String(t),'-i',file,'-frames:v','1','-threads','2',out+'/stills/0'+(i+1)+'.png'])

@@ -94,5 +94,12 @@
     "source": "docs/submission.md",
     "field": "How Astra was used",
     "contains": "Built with Codex. GPT-6.2 Astra handled smoke checks and preliminary scene analysis."
+  },
+  {
+    "id": "deployment",
+    "screen": "dist-two-lovat-47.vercel.app",
+    "source": "film/README.md",
+    "field": "Release",
+    "contains": "https://dist-two-lovat-47.vercel.app"
   }
 ]

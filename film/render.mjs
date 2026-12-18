@@ -38,11 +38,11 @@ if(!serve){
    return data.map(d=>Buffer.from(d,'base64'))
  }
  if(process.argv.includes('--render')){
-  const encoders=['','-vertical'].map(suffix=>spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-threads','2','-i','-','-i',out+'/score.wav','-vf','scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-threads','3','-crf','18','-c:a','aac','-b:a','224k','-movflags','+faststart',out+'/into-the-canvas-film'+suffix+'.mp4'],{stdio:['pipe','ignore','inherit']}))
+  const encoders=['','-vertical','-small'].map(suffix=>spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-threads','2','-i','-','-i',out+'/score.wav','-vf','scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-threads','3','-crf','18',...(suffix==='-small'?['-maxrate','7500k','-bufsize','12000k']:[]),'-c:a','aac','-b:a','224k','-movflags','+faststart',out+'/into-the-canvas-film'+suffix+'.mp4'],{stdio:['pipe','ignore','inherit']}))
   const done=Promise.all(encoders.map(e=>once(e,'exit')))
   for(let i=0;i<1350;i++){
     const data=await frame(i/30)
-    await Promise.all(encoders.map(async (enc,k)=>{if(!enc.stdin.write(data[k]))await once(enc.stdin,'drain')}))
+    await Promise.all(encoders.map(async (enc,k)=>{if(!enc.stdin.write(data[k%2]))await once(enc.stdin,'drain')}))
     if(i%90===0)console.log(i,Date.now()-start)
   }
   encoders.forEach(e=>e.stdin.end())

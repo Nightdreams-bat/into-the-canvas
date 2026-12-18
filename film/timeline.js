@@ -239,7 +239,7 @@ function end(b){
  layer(a,()=>{
    rule(960,343,490*a)
    text('Into the Canvas',960,593+55*(1-a),191,'Gloock','leaf')
-   text('URL_HERE',960,777,56,'EB',gold,'center',3)
+   text('dist-two-lovat-47.vercel.app',960,777,56,'EB',gold,'center',3)
  })
 }
 // Capture the same camera pass before landscape typography. Compose the
@@ -308,7 +308,7 @@ function verticalType(b){
    line(737);write('Built with Codex',920,95,'EB');write('GPT-6.2 Astra',1050,98,'EB',gold)
    v.globalAlpha=a;line(582)
    write('Into the',804+50*(1-a),160);write('Canvas',1018+50*(1-a),220,'Gloock',gold)
-   write('URL_HERE',1280,56,'EB',gold)
+   write('dist-two-lovat-47.vercel.app',1280,56,'EB',gold)
  }
  v.globalAlpha=1
  const d=Math.min(...[5,11,24,32,38,42,53,62,65,67].map(n=>Math.abs(n-b)))*B

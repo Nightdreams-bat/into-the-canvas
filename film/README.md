@@ -24,7 +24,11 @@ Staging copies selected assets and extracts two excerpts of the real demo into t
 | DEMO | D:/tmp/canvas-demo/demo.webm |
 | OUT | D:/tmp/canvas-film |
 
-After staging, run `node film/render.mjs --serve` and visit [the visual timeline](http://127.0.0.1:8337/) or seek to a time such as [9 seconds](http://127.0.0.1:8337/?t=9) or [the portrait cut](http://127.0.0.1:8337/?vertical&t=9). The web preview is silent. The encoder muxes the score into both MP4s. To sample individual frames without encoding, use `node film/render.mjs 1.8 9 23 37`. Replace both occurrences of `URL_HERE` in timeline.js before a release with a confirmed address.
+After staging, run `node film/render.mjs --serve` and visit [the visual timeline](http://127.0.0.1:8337/) or seek to a time such as [9 seconds](http://127.0.0.1:8337/?t=9) or [the portrait cut](http://127.0.0.1:8337/?vertical&t=9). The web preview is silent. The encoder muxes the score into all three MP4s. To sample individual frames without encoding, use `node film/render.mjs 1.8 9 23 37`.
+
+## Release
+
+Both end cards point to [dist-two-lovat-47.vercel.app](https://dist-two-lovat-47.vercel.app), the deployment supplied for submission. Use `into-the-canvas-film-small.mp4` for the form. It shares the 1920 × 1080 master frames and caps the video bitrate at 7.5 Mbps.
 
 ## Edit and evidence
 
@@ -44,4 +48,4 @@ The full-resolution painting comes from `11417-hd.jpg`, the larger version of `1
 
 The claim ledger records the evidence for the numbers, quotation, and historical comparison. The judge measured a median interval of 16.7 ms at 1280 × 720, which rounds to 60 fps. The eight checks count rendered links in context, with one URL used twice. No test establishes zero invented facts. The production credit follows the documented completed Astra work in `docs/submission.md`. The GPT-6.3 history run was interrupted.
 
-The final verifier checks the source ledger, frame count, codec, frame rate, resolution and black intervals of both encodes. It also exports nine full-size stills from the landscape master, a contact sheet, a copy of the ledger and `verification.json` into OUT.
+The final verifier checks the source ledger, frame count, codec, frame rate, resolution and black intervals of all three encodes. It checks the form copy against 50,000,000 bytes and exports nine full-size stills from the landscape master, a contact sheet, a copy of the ledger and `verification.json` into OUT.
