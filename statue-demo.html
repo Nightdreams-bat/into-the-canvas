@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statue recognition · Into the Canvas</title>
+<style>
+  body { margin:0; background:#10120f; color:#f2e6ce; display:grid; min-height:100svh; place-items:center; }
+  main { width:min(92%,560px); text-align:center; padding:24px 0; }
+  h1 { font:500 13px system-ui; color:#e6c386; letter-spacing:.25em; text-transform:uppercase; margin:0 0 24px; }
+  output { display:block; font:24px Georgia, serif; margin-top:20px; }
+</style>
+<main>
+  <h1>Into the Canvas</h1>
+  <div id="capture"></div>
+  <output></output>
+</main>
+<script type="module">
+  import { createStatueCapture } from './src/statue/capture.js';
+  import { recognizeStatue } from './src/statue/recognize.js';
+  const output = document.querySelector('output');
+  createStatueCapture({
+    container: document.querySelector('#capture'),
+    preload: !new URLSearchParams(location.search).has('judge'),
+    async onPhoto(bitmap) {
+      output.textContent = 'Looking for a match…';
+      try {
+        const { name, ms } = await recognizeStatue(bitmap);
+        output.textContent = name + ' · ' + ms + ' ms';
+      } catch {
+        output.textContent = 'Could not load recognition. Check your connection and retry.';
+      } finally { bitmap.close(); }
+    },
+  });
+</script>
+</html>
