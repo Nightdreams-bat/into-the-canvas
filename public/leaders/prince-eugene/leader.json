@@ -1,0 +1,120 @@
+{
+  "id": "prince-eugene",
+  "name": "Prince Eugene of Savoy",
+  "years": "1663–1736",
+  "statue": {
+    "typical_pose": "equestrian",
+    "known_statues": [
+      {
+        "name": "Prinz Eugen Denkmal",
+        "place": "Heldenplatz, Vienna"
+      }
+    ]
+  },
+  "battle": {
+    "name": "Battle of Zenta",
+    "date": "1697-09-11",
+    "place": "Zenta, Tisza River",
+    "image": "battle.webp",
+    "depth": "battle-depth.webp",
+    "panorama": null,
+    "origin": {
+      "x": 0.294,
+      "y": 0.29
+    }
+  },
+  "chapters": [
+    {
+      "id": "march",
+      "title": "Twelve columns",
+      "hook": "How do you move an army in a hurry?",
+      "beats": [
+        "Eugene marches in twelve columns. Six are cavalry and six are infantry.",
+        "He rides ahead with cavalry and some of his guns."
+      ],
+      "data_source": "https://oe99.staatsarchiv.at/17-jh/le-noireau/index.html"
+    },
+    {
+      "id": "crossing",
+      "title": "An army split in two",
+      "hook": "What do the prisoners tell Eugene?",
+      "beats": [
+        "Most of the Ottoman cavalry is already across the Tisza, they say.",
+        "Men are still crossing. Baggage still lies on the near bank."
+      ],
+      "data_source": "https://oe99.staatsarchiv.at/17-jh/le-noireau/index.html"
+    },
+    {
+      "id": "bridge",
+      "title": "The bridge of boats",
+      "hook": "Where does Eugene aim his guns?",
+      "beats": [
+        "A bridge rests on boats in the river.",
+        "Eugene orders guns into position. They keep firing at the bridge."
+      ],
+      "data_source": "https://islamansiklopedisi.org.tr/zenta"
+    },
+    {
+      "id": "gap",
+      "title": "A gap at the water’s edge",
+      "hook": "How much room does an army need?",
+      "beats": [
+        "The river has fallen. Eugene spots a strip of ground just forty or fifty paces wide.",
+        "He sends his left wing in first. The infantry breaks through."
+      ],
+      "data_source": "https://oe99.staatsarchiv.at/17-jh/le-noireau/index.html"
+    },
+    {
+      "id": "night",
+      "title": "The last light",
+      "hook": "Can the men on the bank still get across?",
+      "beats": [
+        "Eugene’s left wing cuts off the route over the bridge. Men die on the bridge and in the water.",
+        "The battle ends at nightfall. Eugene has won."
+      ],
+      "data_source": "https://oe99.staatsarchiv.at/17-jh/le-noireau/index.html"
+    }
+  ],
+  "legacy": [
+    {
+      "id": "seal",
+      "text": "The sultan’s seal changes hands. Eugene reports that he has received it.",
+      "sources": [
+        {
+          "title": "Austrian State Archives · Eugene’s signed report and editorial introduction",
+          "url": "https://oe99.staatsarchiv.at/17-jh/le-noireau/index.html",
+          "quote": "des Gross-Sultan Petschaft erhalten",
+          "kind": "primary"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "peace",
+      "text": "The defeat helps bring about the Peace of Karlowitz in 1699.",
+      "sources": [
+        {
+          "title": "Erhan Afyoncu · Zenta, TDV İslâm Ansiklopedisi",
+          "url": "https://islamansiklopedisi.org.tr/zenta",
+          "quote": "1699’da imzalanan Karlofça Antlaşması da bu bozgunun bir neticesidir.",
+          "kind": "institutional"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "rule",
+      "text": "The settlement secures Habsburg rule over Transylvania.",
+      "sources": [
+        {
+          "title": "Schönbrunn Group · The Austrian Heroic Age",
+          "url": "https://www.habsburger.net/en/chapter/turkenpoldl-and-austrian-heroic-age",
+          "quote": "In addition to Hungary Leopold was able to secure dominion over Slavonia and Transylvania.",
+          "kind": "institutional"
+        }
+      ],
+      "verified": true
+    }
+  ],
+  "imagery_note": "Battle scene imagined from the historical record; not a historical image."
+}

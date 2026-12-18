@@ -1,0 +1,131 @@
+{
+  "id": "washington",
+  "name": "George Washington",
+  "years": "1732–1799",
+  "statue": {
+    "typical_pose": "equestrian",
+    "known_statues": [
+      {
+        "name": "George Washington by Thomas Ball",
+        "place": "Public Garden, Boston"
+      }
+    ]
+  },
+  "battle": {
+    "name": "Battle of Trenton",
+    "date": "1776-12-26",
+    "place": "Trenton, New Jersey",
+    "image": "battle.webp",
+    "depth": "battle-depth.webp",
+    "panorama": null,
+    "origin": {
+      "x": 0.322,
+      "y": 0.29
+    }
+  },
+  "chapters": [
+    {
+      "id": "ice",
+      "title": "Christmas night",
+      "hook": "Can the guns cross before dawn?",
+      "beats": [
+        "Washington leads his men across the icy Delaware.",
+        "Ice holds up the boats. The last guns reach the far bank at three in the morning."
+      ],
+      "data_source": "https://www.battlefields.org/learn/revolutionary-war/battles/trenton"
+    },
+    {
+      "id": "daylight",
+      "title": "A choice in the dark",
+      "hook": "What if daylight gives them away?",
+      "beats": [
+        "Washington fears he has lost the chance to surprise Trenton.",
+        "Going back might give him away too. He presses on."
+      ],
+      "quote": {
+        "text": "I determined to push on at all events.",
+        "source": "George Washington to Congress, 27 December 1776 (Ford edition)",
+        "url": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/2403/Washington_1450-05.html#lf1450-05_head_051"
+      },
+      "data_source": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/2403/Washington_1450-05.html#lf1450-05_head_051"
+    },
+    {
+      "id": "roads",
+      "title": "Two roads into town",
+      "hook": "How close together can two attacks come?",
+      "beats": [
+        "Washington sends one column along the river and one up the Pennington road.",
+        "At eight the upper column reaches the outposts. Within three minutes Washington hears gunfire on the lower road."
+      ],
+      "data_source": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/2403/Washington_1450-05.html#lf1450-05_head_051"
+    },
+    {
+      "id": "street",
+      "title": "Fire down the street",
+      "hook": "Where can the defenders form a line?",
+      "beats": [
+        "The Hessians try to hold King and Queen streets.",
+        "Henry Knox’s guns fire straight down the street."
+      ],
+      "data_source": "https://www.thenmusa.org/articles/crossing-the-delaware/"
+    },
+    {
+      "id": "roadblock",
+      "title": "The Princeton road",
+      "hook": "Is there still a way out?",
+      "beats": [
+        "Washington spots troops trying to leave for Princeton. He sends men to block the road.",
+        "Some Hessians escape. Most become prisoners."
+      ],
+      "data_source": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/2403/Washington_1450-05.html#lf1450-05_head_051"
+    }
+  ],
+  "legacy": [
+    {
+      "id": "guns",
+      "text": "Hessian guns are now in American hands.",
+      "sources": [
+        {
+          "title": "George Washington to Congress, 27 December 1776 (Ford edition)",
+          "url": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/2403/Washington_1450-05.html#lf1450-05_head_051",
+          "quote": "the prisoners and the artillery we had taken",
+          "kind": "primary"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "spirits",
+      "text": "The victory lifts the spirits of American troops.",
+      "sources": [
+        {
+          "title": "American Battlefield Trust · Trenton",
+          "url": "https://www.battlefields.org/learn/revolutionary-war/battles/trenton",
+          "quote": "boosted the morale of the American troops",
+          "kind": "institutional"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "princeton",
+      "text": "Washington takes his army back across the Delaware to fight again. A week after Trenton, he wins at Princeton.",
+      "sources": [
+        {
+          "title": "American Battlefield Trust · Trenton",
+          "url": "https://www.battlefields.org/learn/revolutionary-war/battles/trenton",
+          "quote": "The victory set the stage for another success at Princeton a week later and boosted the morale of the American troops.",
+          "kind": "institutional"
+        },
+        {
+          "title": "American Battlefield Trust · Trenton",
+          "url": "https://www.battlefields.org/learn/revolutionary-war/battles/trenton",
+          "quote": "The success at Trenton encourages Washington to cross the Delaware for a second time",
+          "kind": "institutional"
+        }
+      ],
+      "verified": true
+    }
+  ],
+  "imagery_note": "Battle scene imagined from the historical record; not a historical image."
+}
