@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>World reveal · Washington Crossing the Delaware</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #171611; color: #fff4d8; font: 16px Georgia, serif }
+    canvas { display: block; width: 100vw; height: 100dvh; cursor: crosshair }
+    section { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      width: min(620px, 94vw); background: #161410ea; padding: 18px 22px;
+      border: 1px solid #dcbf7c66; box-shadow: 0 8px 36px #0005; border-radius: 8px }
+    header, div { display: flex; align-items: center; gap: 16px; justify-content: space-between }
+    header { margin-bottom: 12px; flex-wrap: wrap; gap: 6px }
+    small, output { font: 12px system-ui; color: #d7c6a9; font-variant-numeric: tabular-nums }
+    output { width: 36px; text-align: right }
+    button { font: inherit; background: #efd39c; border: 0; color: #261b12; border-radius: 4px;
+      min-height: 38px; width: 78px; cursor: pointer }
+    input { accent-color: #efc579; flex: 1; min-width: 0; height: 32px; cursor: pointer }
+  </style>
+</head>
+<body>
+  <canvas aria-label="Washington Crossing the Delaware by Emanuel Leutze"></canvas>
+  <section>
+    <header>Washington Crossing the Delaware <small id="status">Preparing terrain…</small></header>
+    <div>
+      <button disabled>Play</button>
+      <input type="range" min="0" max="1000" value="0" aria-label="Reveal progress">
+      <output>0%</output>
+    </div>
+  </section>
+  <script type="module">
+    import * as THREE from 'three';
+    import { createWorldReveal } from './src/reveal/index.js';
+
+    const canvas = document.querySelector('canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
+    const slider = document.querySelector('input');
+    const button = document.querySelector('button');
+    const status = document.querySelector('#status');
+    const output = document.querySelector('output');
+    const to = new Image();
+    const depth = new Image();
+    to.src = '/paintings/11417.jpg';
+    depth.src = '/paintings/11417-depth.png';
+    await Promise.all([to.decode(), depth.decode()]);
+    const from = document.createElement('canvas');
+    from.width = to.width;
+    from.height = to.height;
+    const ctx = from.getContext('2d');
+    ctx.filter = 'grayscale(1) contrast(.86)';
+    ctx.drawImage(to, 0, 0);
+
+    let reveal;
+    function resize() {
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+      reveal?.setProgress(slider.value / 1000);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function onProgress(t) {
+      slider.value = Math.round(t * 1000);
+      output.value = Math.round(t * 100) + '%';
+    }
+    async function mount(origin = { x: .42, y: .38 }, options = {}, seedMask) {
+      reveal?.dispose();
+      button.disabled = true;
+      const next = createWorldReveal({ THREE, renderer, from, to, depth, origin, seedMask,
+        options: { onProgress, ...options } });
+      reveal = next;
+      const stats = await next.ready;
+      if (reveal !== next) return;
+      button.disabled = false;
+      status.textContent = 'Click the painting to move the origin';
+      console.info('Reveal worker', stats);
+      return stats;
+    }
+    button.onclick = () => reveal.play();
+    slider.oninput = () => reveal.setProgress(slider.value / 1000);
+    canvas.onclick = async event => {
+      const ratio = canvas.width / canvas.height * depth.height / depth.width;
+      const x = .5 + (event.offsetX / canvas.clientWidth - .5) * Math.min(1, ratio);
+      const y = .5 + (event.offsetY / canvas.clientHeight - .5) * Math.min(1, 1 / ratio);
+      if (await mount({ x, y })) reveal.play();
+    };
+    const stats = await mount();
+    window.demo = { mount, stats, get reveal() { return reveal; }, renderer, THREE };
+  </script>
+</body>
+</html>
