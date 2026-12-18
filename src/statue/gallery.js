@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { element } from '../theme/dom.js';
-import { toRoman } from '../theme/ornaments.js';
 import { createReader } from '../chapters.js';
 import { createWorldReveal } from '../reveal/index.js';
 import { estimateDepth } from '../upload/estimate-depth.js';
@@ -77,21 +76,18 @@ function readBattle(stage, leader, painting) {
     current = i;
     const page = pages[i];
     const last = i === chapters.length;
-    stage.classList.toggle('legacy', last);
     stage.classList.remove('exploring');
     frame(...viewFor(i));
     resume.hidden = true;
     stop.textContent = 'Look around';
     reader.show(i, page.title, page.data_source || leader.id + '#legacy', false,
-      last ? 'Look around →' : i === chapters.length-1 ? 'Legacy →' : 'Next →', last ? explore : () => visit(i+1));
-    if (last) reader.chapter.querySelector('.chapter-label').textContent = leader.years;
+      last ? 'Look around →' : 'Next →', last ? explore : () => visit(i+1));
     prose.replaceChildren();
     if (last) {
-      for (const [n, fact] of legacy.filter(f => f.verified).entries()) {
+      for (const fact of legacy.filter(f => f.verified)) {
         const p = element('p', '', fact.text);
-        p.prepend(element('span', 'inscription', toRoman(n+1)));
         for (const [j, source] of fact.sources.entries()) {
-          const note = link('\u00a0[' + (j+1) + ']', source.url);
+          const note = link(' [' + (j+1) + ']', source.url);
           note.title = source.title + ' — ' + source.quote;
           note.setAttribute('aria-label', source.title);
           p.append(note);
@@ -144,7 +140,7 @@ function readBattle(stage, leader, painting) {
   return () => window.removeEventListener('resize', resize);
 }
 
-export function openStatues(bronze, onClose) {
+export function openStatues() {
   const dialog = element('dialog', 'statues');
   dialog.setAttribute('aria-label', 'Bring a statue to life');
   dialog.innerHTML = `
@@ -154,16 +150,10 @@ export function openStatues(bronze, onClose) {
       <button class="credits">Credits</button>
     </div>
     <section class="selection">
-      <div class="monument">
-        <span aria-hidden="true">Monvmenta</span>
-        ${bronze}
-        <div class="camera">
-          <h2 tabindex="-1" autofocus>Bring a statue <i>to life</i></h2>
-        </div>
-      </div>
+      <h2>Bring a statue to life</h2>
       <p role="status"></p>
-      <h3>Or choose a monument</h3>
       <div class="samples"></div>
+      <div class="camera"></div>
     </section>
     <div class="identifying" role="status" hidden></div>
     <section class="battle" hidden></section>
@@ -177,8 +167,6 @@ export function openStatues(bronze, onClose) {
   const selection = find('.selection'), busy = find('.identifying'), stage = find('.battle');
   const again = find('.again'), credits = find('.attribution');
   const capture = createStatueCapture({ container: find('.camera'), onPhoto: bitmap => begin(bitmap), preload: false });
-  find('.sc-open').textContent = 'Photograph a statue';
-  find('.sc-open').prepend(find('.sc-intro svg'));
   let generation = 0, reveal, renderer, timer, stopReading;
   function reset(message = '') {
     generation++;
@@ -209,19 +197,16 @@ export function openStatues(bronze, onClose) {
     renderer?.dispose();
     renderer?.forceContextLoss();
     dialog.remove();
-    onClose();
   };
 
   let bank;
-  for (const [i, [id, number, x, y]] of samples.entries()) {
+  for (const [id, number, x, y] of samples) {
     const file = 'reference-' + number + '.jpg';
     const button = element('button');
     const photo = new Image();
     photo.alt = '';
     photo.src = base(id) + 'refs/' + file;
-    const plaque = element('span', '', names[id]);
-    plaque.prepend(element('small', '', toRoman(i+1)));
-    button.append(photo, plaque);
+    button.append(photo, element('span', '', names[id]));
     find('.samples').append(button);
     const credit = element('p');
     credits.append(credit);
@@ -236,27 +221,16 @@ export function openStatues(bronze, onClose) {
     button.onclick = () => begin(photo, { id, licenses, heart: { x, y } });
   }
   credits.append(element('p', '', 'Battle scenes are imagined from the historical record.'));
-  const hero = element('p');
-  hero.append(link('Washington in Boston', 'https://commons.wikimedia.org/wiki/File:George_Washington_statue,_Boston_Public_Garden_-_DSC09328.JPG'),
-    ' · Daderot · ', link('Public domain', 'https://creativecommons.org/publicdomain/mark/1.0/'));
-  credits.append(hero);
-  const oil = element('p');
-  oil.append(link('Washington Crossing the Delaware', 'https://www.metmuseum.org/art/collection/search/11417'),
-    ' · Emanuel Leutze, 1851 · The Metropolitan Museum of Art · Public domain');
-  credits.append(oil);
   dialog.showModal();
-  return dialog;
 
   async function begin(input, sample) {
     capture.stop();
     const run = ++generation;
     selection.hidden = true;
     again.hidden = busy.hidden = false;
-    const status = element('p', '', 'Reading the statue…');
-    const caption = element('small', '', 'Identifying on this device');
-    const label = element('div', 'recognition');
-    label.append(caption, status);
-    busy.replaceChildren(label);
+    const status = element('p', '', sample ? 'Reading the stone…' :
+      'Identifying the statue on this device. The first model download may take a moment.');
+    busy.replaceChildren(status);
     dialog.scrollTop = 0;
     try {
       const photo = element('canvas');
@@ -279,11 +253,7 @@ export function openStatues(bronze, onClose) {
       }
       if (run !== generation) return;
       if (result.id === 'unknown') return reset('We couldn’t identify this statue. Try a closer view or choose a portrait below.');
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const hold = new Promise(resolve => setTimeout(resolve, reduced ? 350 : 1650));
-      caption.textContent = 'Recognized on this device';
       status.textContent = result.name;
-      label.classList.add('identified');
       const path = base(result.id);
       const [leader, depth] = await Promise.all([
         json(path + 'leader.json'),
@@ -302,12 +272,10 @@ export function openStatues(bronze, onClose) {
         THREE, renderer, from: photo, to: painting, depth: path + battle.depth, origin: battle.origin,
         options: {
           portrait: { depth, heart: sample?.heart || { x: .5, y: .32 } },
-          onProgress: t => {
-            if (!stage.hidden) canvas.dataset.progress = t.toFixed(5);
-          },
+          onProgress: t => { canvas.dataset.progress = t.toFixed(5); },
         },
       });
-      await Promise.all([reveal.ready, hold]);
+      await reveal.ready;
       if (run !== generation) return;
       busy.hidden = true;
       busy.replaceChildren();

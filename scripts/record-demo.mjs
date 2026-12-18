@@ -26,7 +26,7 @@ try {
       return false;
     }
   }
-  await page.goto(new URL('#painting', url).href, { waitUntil: 'commit', timeout: 60000 });
+  await page.goto(url, { waitUntil: 'commit', timeout: 60000 });
   await shot('intro', () => button(/^(begin|step inside)/i).waitFor({ timeout: 60000 }), 3000);
   await shot('enter painting', () => button(/^(begin|step inside)/i).click());
   await shot('first chapter', async () => {

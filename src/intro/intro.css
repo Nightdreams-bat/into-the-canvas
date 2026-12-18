@@ -148,3 +148,14 @@
   .intro *, .intro .intro-title { animation: none; transition: none; }
   .intro .intro-air { transform: none !important; }
 }
+.intro-statue .beta-tag {
+  margin-left: .6em;
+  padding: .3em .55em .2em;
+  font-size: .62em;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #1b1813;
+  background: #e8c994;
+  border-radius: 2px;
+  vertical-align: .15em;
+}

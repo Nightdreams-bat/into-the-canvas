@@ -55,12 +55,10 @@ export function attachImageIntake(element, { onImage, onError, onStart }) {
   }, options);
   element.ownerDocument.addEventListener('drop', e => {
     e.preventDefault();
-    if (element.closest('#app[hidden]')) return;
     if (document.querySelector('dialog[open]') && !element.closest('dialog[open]')) return;
     if (e.dataTransfer.files.length) accept(e.dataTransfer.files[0]);
   }, options);
   element.ownerDocument.addEventListener('paste', e => {
-    if (element.closest('#app[hidden]')) return;
     if (document.querySelector('dialog[open]') && !element.closest('dialog[open]')) return;
     const file = e.clipboardData?.files[0];
     if (file) { e.preventDefault(); accept(file); }

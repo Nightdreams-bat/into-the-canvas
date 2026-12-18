@@ -222,7 +222,7 @@ export function createChapters({ stage, spots, diorama, differences, markers, on
     if ((wipe.valueAsNumber === 100) !== Boolean(prose.querySelector('blockquote'))) renderText();
   };
   window.addEventListener('keydown', event => {
-    if (index < 0 || stage.closest('[hidden]') || event.target === wipe || document.querySelector('dialog[open]')) return;
+    if (index < 0 || event.target === wipe || document.querySelector('dialog[open]')) return;
     if (event.key === 'ArrowRight') next.click();
     if (event.key === 'ArrowLeft' && index > 0) visit(index - 1);
   });
