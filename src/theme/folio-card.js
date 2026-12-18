@@ -24,14 +24,14 @@ export function createStoryCard({label, who_or_what, story = '', order = 1}) {
 }
 export function createDifferenceCard({topic, painting_shows, history_says, sources = [], confidence}) {
   const card = element('article','folio-card');
-  card.append(element('p','folio-label','¶  Comparative note'), element('h2','',topic), doubleRule());
-  for (const [label, body] of [['The painting',painting_shows],['The record',history_says]]) {
+  card.append(element('h2','',topic), doubleRule());
+  for (const [label, body] of [['In the painting',painting_shows],['In history',history_says]]) {
     card.append(element('h3','folio-label',label), element('p','',body));
   }
-  if (confidence) card.append(element('p','folio-smallcaps','Confidence · ' + confidence));
+  if (confidence === 'medium') card.append(element('p','folio-smallcaps','Medium confidence · Traditional identification'));
   if (sources.length) {
     const notes = element('aside','folio-notes');
-    notes.setAttribute('aria-label','Sources');
+    notes.setAttribute('aria-label', 'Sources for ' + topic);
     for (const {title,url,quote} of sources) {
       const link = element('a','',title);
       if (/^https?:\/\//i.test(url)) link.href = url;

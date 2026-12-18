@@ -1,0 +1,43 @@
+{
+  "checked_at": "2026-12-18T16:31:56.000Z",
+  "checks": [
+    {
+      "name": "Canvas variance",
+      "pass": true,
+      "detail": "3862.11"
+    },
+    {
+      "name": "Parallax",
+      "pass": true,
+      "detail": "Mean absolute pixel change 4.86"
+    },
+    {
+      "name": "Source links match verified claims",
+      "pass": true,
+      "detail": "8 rendered, 8 verified"
+    },
+    {
+      "name": "Lighting and restoration",
+      "pass": true,
+      "detail": "67.63 → 31.42 → 67.63 (53.53% darker, 0.00% drift)"
+    },
+    {
+      "name": "Median frame time at 1280×720",
+      "pass": true,
+      "detail": "16.70 ms over 181 frames"
+    },
+    {
+      "name": "Both screenshots saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Page ran without console errors",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "frame_time_ms": 16.69999999999709,
+  "kept": 5,
+  "dropped": 0
+}

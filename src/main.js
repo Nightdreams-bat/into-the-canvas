@@ -4,15 +4,9 @@ import { createStoryCard, createDifferenceCard } from './theme/folio-card.js';
 import { createTitlePage } from './theme/title-page.js';
 import { createGiltFrame } from './theme/frame.js';
 import { toRoman } from './theme/ornaments.js';
+import { element } from './theme/dom.js';
 import './theme/renaissance.css';
 import './ui.css';
-
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
 
 function button(label, className = '') {
   const node = element('button', 'button ' + className, label);
@@ -30,10 +24,10 @@ function verifiedDifferences(history, report) {
   const checks = new Map(report.differences.map(row => [row.id, row]));
   return history.differences.flatMap(difference => {
     const row = checks.get(difference.id);
-    if (!difference.verified || !row?.verified) return [];
-    const passed = new Set(row.sources.filter(source => source.verified).map(source => source.url));
+    if (difference.verified !== true || row?.verified !== true) return [];
+    const passed = new Set(row.sources.filter(source => source.verified && source.quoteFound).map(source => source.url));
     const sources = difference.sources.filter(source =>
-      source.verified !== false && passed.has(source.url) && /^https?:\/\//i.test(source.url)
+      source.verified === true && source.quote && passed.has(source.url) && /^https?:\/\//i.test(source.url)
     );
     return sources.length ? [{ ...difference, sources }] : [];
   });
@@ -92,6 +86,7 @@ async function boot() {
   credit.rel = 'noopener noreferrer';
   credit.target = '_blank';
   const tourNav = element('nav', 'tour-nav folio-controls');
+  tourNav.setAttribute('aria-label', 'Guided tour');
   tourNav.hidden = true;
   const previous = button('Previous');
   const next = button('Next');
@@ -136,6 +131,7 @@ async function boot() {
     card.classList.toggle('on-left', spot.x > 0.6);
     card.replaceChildren(close, renderStoryCard(spot));
     card.hidden = false;
+    card.scrollTop = 0;
   }
 
   function visit(index) {
@@ -167,13 +163,18 @@ async function boot() {
   }
 
   markers = mountHotspots({ container: stage, hotspots: spots, diorama, onSelect: selectSpot });
+  const index = element('nav', 'detail-index');
+  index.setAttribute('aria-label', 'Painting details');
+  for (const spot of spots) {
+    const item = button(spot.label);
+    item.prepend(element('span', '', toRoman(spot.tour_order)));
+    item.onclick = () => selectSpot(spot);
+    index.append(item);
+  }
+  stage.append(index);
   panel.append(element('h2', '', 'The historical record'));
   if (differences.length) {
     panel.append(element('p', 'reality-summary', history.summary));
-    const date = new Date(report.checked_at).toLocaleDateString('en-GB', {
-      year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
-    });
-    panel.append(element('p', 'checked-line', 'Sources fetched and checked automatically on ' + date));
   } else {
     panel.append(element('p', '', 'No historical sources passed verification.'));
   }
@@ -185,6 +186,12 @@ async function boot() {
     note.addEventListener('click', () => highlightDifference(difference));
     notes.set(difference.id, note);
     panel.append(note);
+  }
+  if (differences.length) {
+    const date = new Date(report.checked_at).toLocaleDateString('en-GB', {
+      year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+    });
+    panel.append(element('p', 'checked-line', 'Sources fetched and checked automatically on ' + date));
   }
 
   function setReality(value) {
@@ -202,7 +209,7 @@ async function boot() {
     if (value && differences.length) {
       highlightDifference(fromStory || differences[0]);
       panel.scrollTop = 0;
-      if (fromStory) notes.get(fromStory.id).scrollIntoView({ block: 'nearest' });
+      if (fromStory) notes.get(fromStory.id).scrollIntoView({ block: 'start' });
     }
   }
 

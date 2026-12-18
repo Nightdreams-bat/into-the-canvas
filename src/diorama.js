@@ -180,7 +180,9 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
     const shiftX = pointer.x * pan;
     const shiftY = pointer.y * pan;
     // Keep room for the apparent movement of the closest displaced border.
-    const margin = (depthScale / 2) * pan / Math.max(distance - depthScale / 2, 0.1);
+    const zoom = 1 - distance / referenceDistance;
+    const margin = (depthScale / 2) * (pan + zoom * Math.max(width, height) / 2) /
+      Math.max(distance - depthScale / 2, 0.1) + 0.014;
     const limitX = Math.max(0, width / 2 - halfWidth - margin);
     const limitY = Math.max(0, height / 2 - halfHeight - margin);
     const centerX = THREE.MathUtils.clamp(framing.x, -limitX, limitX);

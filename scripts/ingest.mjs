@@ -16,7 +16,7 @@ if (id === '11417') {
 } else {
   steps.push('analyze.mjs');
 }
-steps.push('verify-sources.mjs');
+steps.push(id === '11417' ? 'verify-quotes.mjs' : 'verify-sources.mjs');
 for (const step of steps) {
   console.log(`\n--- ${step} ${id} ---`);
   await new Promise((resolve, reject) => {

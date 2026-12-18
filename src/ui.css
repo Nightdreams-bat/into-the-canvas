@@ -33,7 +33,7 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
     linear-gradient(0deg, #120e0bef, transparent 38%);
 }
 .folio-title-page.is-dismissed { opacity: 0; visibility: hidden; pointer-events: none; }
-.stage .folio-title-page h1 { font-size: clamp(4rem, 7.6vw, 8rem); max-width: 7em; }
+.stage .folio-title-page h1 { font-size: clamp(4rem, 8.6vw, 8.8rem); max-width: 4.4em; }
 .stage .folio-title-copy { max-width: 44vw; }
 .stage .folio-subtitle { font-size: clamp(1.25rem, 1.8vw, 1.65rem); max-width: 16em; }
 .stage .folio-credit { position: absolute; bottom: 4.5%; left: 9vw; }
@@ -91,7 +91,10 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
 .reality-panel > p { margin: .65em 8px; }
 .reality-panel .checked-line { margin-bottom: 1rem; font-size: .91rem; font-style: italic; }
 .reality-panel .folio-card + .folio-card { margin-top: 16px; }
-.reality-panel .folio-text-block { padding: 22px; }
+.reality-panel .folio-text-block { padding: 16px 21px; }
+.reality-panel .folio-card { font-size: 1.08rem; line-height: 1.28; }
+.reality-panel .folio-card .folio-rule { margin: .55em 0; }
+.reality-panel .folio-card h3 { margin-top: .55em; }
 .reality-panel .folio-card h2 { font-size: 1.85rem; }
 .reality-panel .is-current::before { border-color: var(--folio-lapis); }
 .reality-panel .folio-smallcaps { font-size: 1rem; }
@@ -151,14 +154,35 @@ html, body, #app, .stage { margin: 0; width: 100%; height: 100%; overflow: hidde
 .hotspot:is(:hover, :focus-visible) { z-index: 1; }
 .hotspot:is(:hover, :focus-visible):not(.is-highlighted) .hotspot-label { visibility: visible; }
 @keyframes pulse { 50% { transform: scale(.85); opacity: .8; } }
+.detail-index { display: none; }
 @media (orientation: portrait) {
   .stage .folio-title-page {
-    align-content: end;
-    padding: 36px 8vw 12vh;
+    align-content: center;
+    padding: var(--painting-bottom) 8vw 8vh;
     background: linear-gradient(0deg, #130e09 28%, #180f09aa 56%, #150c0640 90%);
   }
   .stage .folio-title-copy { max-width: 100%; }
-  .stage .folio-title-page h1 { font-size: clamp(3.35rem, 13vw, 5rem); }
+  .stage .folio-title-page h1 { max-width: none; font-size: clamp(3.35rem, 13vw, 5rem); }
+  .stage.is-entered:not(.is-reality):has(.story-card[hidden]) .detail-index {
+    display: grid;
+    position: absolute;
+    inset: calc(var(--painting-bottom) + 18px) 7vw 45px;
+    overflow: auto;
+    align-content: center;
+    align-content: safe center;
+  }
+  .detail-index button {
+    display: flex;
+    align-items: center;
+    padding: .5em 0;
+    font: 1.18rem var(--folio-body);
+    background: none;
+    border: 0;
+    border-bottom: 1px solid #e6c59444;
+    color: #fff0d3;
+    cursor: pointer;
+  }
+  .detail-index span { width: 3.2em; font: .9rem var(--folio-caps); color: #e7c889; text-align: left; }
   .stage .folio-credit { left: 8vw; right: 8vw; font-size: .9rem; }
   .story-card, .story-card.on-left, .reality-panel {
     inset: calc(var(--painting-bottom) + 10px) 12px 48px;

@@ -9,6 +9,10 @@ if (!/^\d+$/.test(id)) throw new Error('Met object ID must be numeric');
 const dataDir = path.join(root, 'public', 'data');
 const historyPath = path.join(dataDir, `${id}-history.json`);
 const history = JSON.parse(await readFile(historyPath, 'utf8'));
+if (id === '11417' && history.differences.some(d => d.sources.some(source => source.quote))) {
+  await import('./verify-quotes.mjs');
+  process.exit(process.exitCode ?? 0);
+}
 const cacheDir = path.join(root, '.cache', 'source-checks');
 await mkdir(cacheDir, { recursive: true });
 await writeFile(path.join(cacheDir, `${id}-history-original.json`), `${JSON.stringify(history, null, 2)}\n`);
