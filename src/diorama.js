@@ -49,8 +49,9 @@ const fragmentShader = `
  * Creates a self-contained Three.js scene on the supplied canvas.
  * Image and depth files should have matching dimensions and aspect ratios.
  */
-export async function createDiorama({ canvas, imageUrl, depthUrl, onFrame = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
+export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFrame, onFrame = () => {} }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, powerPreference: 'high-performance' });
+  renderer.autoClear = false;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
@@ -66,7 +67,6 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, onFrame = () =
   depth.colorSpace = THREE.NoColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x050608);
   const aspect = painting.image.width / painting.image.height;
   const height = 2;
   const width = height * aspect;
@@ -74,6 +74,16 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, onFrame = () =
   const slope = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const depthScale = height * 0.35;
   let referenceDistance;
+  const frame = createGiltFrame?.(THREE, width, height);
+  const gallery = new THREE.Scene();
+  const frameCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
+  frameCamera.position.z = 5;
+  const keyLight = new THREE.DirectionalLight(0xffe6bc, 2.7);
+  keyLight.position.set(-2, 4, 5);
+  gallery.add(keyLight, new THREE.AmbientLight(0xfff0d7, 1.6));
+  if (frame) gallery.add(frame);
+  const viewport = new THREE.Vector4();
+  const size = new THREE.Vector2();
 
   const material = new THREE.ShaderMaterial({
     uniforms: {
@@ -118,7 +128,18 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, onFrame = () =
     const w = Math.max(1, rect.width || window.innerWidth);
     const h = Math.max(1, rect.height || window.innerHeight);
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    size.set(w, h);
+    // Clip the moving canvas to the fixed inner lip of the physical frame.
+    const scale = Math.min(w * 0.94 / width, h * 0.91 / height);
+    const vw = frame ? Math.round(width * scale) : w;
+    const vh = frame ? Math.round(height * scale) : h;
+    viewport.set(Math.round((w - vw) / 2), Math.round((h - vh) / 2), vw, vh);
+    frameCamera.right = w / (2 * scale);
+    frameCamera.left = -frameCamera.right;
+    frameCamera.top = h / (2 * scale);
+    frameCamera.bottom = -frameCamera.top;
+    frameCamera.updateProjectionMatrix();
+    camera.aspect = vw / vh;
     camera.updateProjectionMatrix();
     referenceDistance = Math.min(height, width / camera.aspect) / (2 * slope);
     material.uniforms.uReferenceDistance.value = referenceDistance;
@@ -162,7 +183,14 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, onFrame = () =
     camera.projectionMatrix.elements[8] = -shiftX / halfWidth;
     camera.projectionMatrix.elements[9] = -shiftY / halfHeight;
     reality.update(now, delta);
+    renderer.clear();
+    renderer.setViewport(viewport);
     renderer.render(scene, camera);
+    if (frame) {
+      renderer.setViewport(0, 0, size.x, size.y);
+      renderer.clearDepth();
+      renderer.render(gallery, frameCamera);
+    }
     onFrame({ renderer, scene, camera, reality: reality.value });
     raf = requestAnimationFrame(animate);
   }
@@ -194,7 +222,11 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, onFrame = () =
     }
     point.project(camera);
     const visible = point.z >= -1 && point.z <= 1 && Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1;
-    return { x: point.x * 0.5 + 0.5, y: 0.5 - point.y * 0.5, visible };
+    return {
+      x: (viewport.x + (point.x * 0.5 + 0.5) * viewport.z) / size.x,
+      y: 1 - (viewport.y + (point.y * 0.5 + 0.5) * viewport.w) / size.y,
+      visible,
+    };
   }
   function dispose() {
     if (disposed) return;
@@ -204,6 +236,10 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, onFrame = () =
     document.documentElement.removeEventListener('pointerleave', onPointerLeave);
     window.removeEventListener('resize', resize);
     reality.dispose();
+    frame?.traverse(child => {
+      child.geometry?.dispose();
+      if (child.material) [child.material].flat().forEach(material => material.dispose());
+    });
     geometry.dispose();
     material.dispose();
     painting.dispose();

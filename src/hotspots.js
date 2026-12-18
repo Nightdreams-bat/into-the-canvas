@@ -3,7 +3,7 @@ export function mountHotspots({ container, hotspots = [], diorama, onSelect }) {
   const layer = document.createElement('div');
   layer.className = 'hotspot-layer';
   layer.setAttribute('aria-label', 'Painting hotspots');
-  const entries = hotspots.slice().sort((a, b) => (a.tour_order ?? 999) - (b.tour_order ?? 999)).map((spot) => {
+  const entries = hotspots.map((spot) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'hotspot';
@@ -22,20 +22,22 @@ export function mountHotspots({ container, hotspots = [], diorama, onSelect }) {
       const p = diorama.project(Number(spot.x), Number(spot.y));
       button.hidden = !p?.visible || !Number.isFinite(p.x) || !Number.isFinite(p.y);
       if (!button.hidden) {
-        button.style.left = `${p.x * 100}%`;
-        button.style.top = `${p.y * 100}%`;
+        button.style.left = `${(p.x * 100).toFixed(3)}%`;
+        button.style.top = `${(p.y * 100).toFixed(3)}%`;
+        button.classList.toggle('label-left', p.x > 0.76);
       }
     }
   }
   update();
   return {
-    element: layer,
     update,
+    setEnabled(ids) {
+      for (const { spot, button } of entries) {
+        button.disabled = ids !== null && !ids.includes(spot.id);
+      }
+    },
     highlight(id) {
       for (const { spot, button } of entries) button.classList.toggle('is-highlighted', Boolean(id) && spot.id === id);
     },
-    focus(index) { entries[index]?.button.focus(); },
-    get entries() { return entries; },
-    dispose() { layer.remove(); },
   };
 }
