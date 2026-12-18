@@ -7,7 +7,7 @@ const output = path.resolve(process.env.DEMO_DIR || 'D:/tmp/canvas-demo');
 const size = { width: 1920, height: 1080 };
 await mkdir(output, { recursive: true });
 const staging = await mkdtemp(path.join(output, 'take-'));
-const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
+const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
 try {
   const context = await browser.newContext({ viewport: size, recordVideo: { dir: staging, size } });
   const page = await context.newPage();
