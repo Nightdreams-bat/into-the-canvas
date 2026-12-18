@@ -35,7 +35,8 @@ export function mountEntrance(beginPainting) {
       <img class="leutze foreground" alt="" src="/paintings/11417-hd.jpg">
       <span class="invitation"><small>I</small>Step inside the painting ${arrow}</span>
     </a>
-    <a href="#statue" class="door metal">
+    <a href="#statue" class="door metal" aria-label="The Statue, beta">
+      <span class="beta">Beta</span>
       <span class="door-title"><i>The</i>Statue</span>
       ${bronze}
       <span class="invitation"><small>II</small>Bring a statue to life ${arrow}</span>

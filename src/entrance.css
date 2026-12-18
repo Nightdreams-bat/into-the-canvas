@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.6fr 1fr;
   background: #100e0b;
   color: #fff3da;
   isolation: isolate;
@@ -116,7 +116,7 @@
 .invitation svg { width: 1.45em; }
 .seal {
   position: absolute;
-  left: 50%;
+  left: 61.5%;
   top: 50%;
   transform: translate(-50%,-50%);
   width: clamp(54px,5vw,84px);
@@ -140,16 +140,17 @@
 .seal::after { top: 100%; transform: rotate(180deg); }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) and (orientation:landscape) {
   .entrance { transition: grid-template-columns .8s cubic-bezier(.22,.6,.3,1); }
-  .entrance[data-side=oil], .entrance:has(.oil:focus-visible) { grid-template-columns: 1.12fr .88fr; }
-  .entrance[data-side=metal], .entrance:has(.metal:focus-visible) { grid-template-columns: .88fr 1.12fr; }
+  .entrance[data-side=oil], .entrance:has(.oil:focus-visible) { grid-template-columns: 1.8fr 1fr; }
+  .entrance[data-side=metal], .entrance:has(.metal:focus-visible) { grid-template-columns: 1.3fr 1fr; }
   .seal { transition: left .8s cubic-bezier(.22,.6,.3,1); }
-  .entrance[data-side=oil] .seal, .entrance:has(.oil:focus-visible) .seal { left:56%; }
-  .entrance[data-side=metal] .seal, .entrance:has(.metal:focus-visible) .seal { left:44%; }
+  .entrance[data-side=oil] .seal, .entrance:has(.oil:focus-visible) .seal { left:64.3%; }
+  .entrance[data-side=metal] .seal, .entrance:has(.metal:focus-visible) .seal { left:56.5%; }
   .invitation svg { transition: transform .6s; }
   .door:is(:hover,:focus-visible) .invitation svg { transform:translateX(10px); }
 }
 @media (orientation:portrait) {
-  .entrance { grid-template-columns:1fr; grid-template-rows:1fr 1fr; }
+  .entrance { grid-template-columns:1fr; grid-template-rows:1.5fr 1fr; }
+  .seal { left:50%; top:60%; }
   .entrance h1 { top:3%; }
   .seal { width:46px; }
   .seal::before,.seal::after { height:40vw; transform-origin:50% 100%; transform:rotate(90deg); }
@@ -160,4 +161,18 @@
 }
 @media (max-width:800px) {
   .intro .intro-gallery { grid-area:3/1/4/3; justify-self:center; }
+}
+
+.beta {
+  position: absolute;
+  top: clamp(14px,3.2vh,28px);
+  right: clamp(14px,2.4vw,32px);
+  z-index: 3;
+  font: 600 clamp(11px,.9vw,14px)/1 'Cinzel', serif;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #1b1813;
+  background: #e8c994;
+  padding: .55em .8em .45em;
+  border-radius: 2px;
 }
