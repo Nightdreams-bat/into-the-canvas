@@ -100,7 +100,7 @@ export function createIntro({
   Promise.all([image(painting), image(depth), document.fonts.load('400px Gloock').catch(() => {})])
     .then(([art, map]) => {
       if (destroyed) return;
-      const matte = createMatte(map);
+      const matte = createMatte(map, art);
       observer = new ResizeObserver(() => {
         renderLayers(panel, art, matte);
         root.classList.add('intro-ready');

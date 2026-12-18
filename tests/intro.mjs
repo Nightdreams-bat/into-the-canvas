@@ -27,6 +27,54 @@ function lab(data, i) {
   return [116*y-16, 500*(x-y), 200*(y-z)];
 }
 
+// Capture the real glyph placements so even overhanging serifs and kerned
+// pairs are attributed to the correct letter, independent of the layout.
+function recordGlyphs() {
+  const draw = CanvasRenderingContext2D.prototype.fillText;
+  window.glyphs = [];
+  CanvasRenderingContext2D.prototype.fillText = function (letter, x, y, ...rest) {
+    if (this.canvas.classList.contains('intro-title')) {
+      window.glyphs.push({letter, x, y, font:this.font, matrix:this.getTransform()});
+    }
+    return draw.call(this, letter, x, y, ...rest);
+  };
+}
+
+async function judgeLetters(page) {
+  const stats = await page.evaluate(() => {
+    const figures = document.querySelector('.intro-figures');
+    const {width, height} = figures;
+    const mask = figures.getContext('2d').getImageData(0,0,width,height).data;
+    const g = new OffscreenCanvas(width,height).getContext('2d', {willReadFrequently:true});
+    return window.glyphs.slice(-8).map(({letter, x, y, font, matrix}) => {
+      g.reset();
+      g.font = font;
+      g.setTransform(matrix);
+      g.fillText(letter,x,y);
+      const ink = g.getImageData(0,0,width,height).data;
+      let first = height, last = 0, highestHidden = height, area = 0, hidden = 0;
+      for (let i=3; i<ink.length; i+=4) {
+        if (ink[i] < 128) continue;
+        const row = Math.floor(i/(4*width));
+        first = Math.min(row,first);
+        last = row;
+        area++;
+        if (mask[i] >= 128) {
+          highestHidden = Math.min(row,highestHidden);
+          hidden++;
+        }
+      }
+      return {letter, visible: (area-hidden)/area,
+        clear: Math.min(1,(highestHidden-first)/(last-first+1))};
+    });
+  });
+  assert.equal(stats.map(s => s.letter).join(''), 'DELAWARE');
+  for (const {letter,visible,clear} of stats) {
+    check(visible >= .65 && clear >= .55, letter,
+      (100*visible).toFixed(2) + '% visible, ' + (100*clear).toFixed(2) + '% clear from top');
+  }
+}
+
 async function judgeLayers(page, shot) {
   const panel = page.locator('.intro-panel');
   const box = await panel.boundingBox();
@@ -69,13 +117,16 @@ try {
   const config = { outDir, rollupOptions: { input: resolve('intro-demo.html') } };
   await build({ build: config, logLevel: 'error' });
   server = await preview({ build: config, preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
-  browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
+  // Use the full browser compositor for the drift benchmark. The standalone
+  // headless shell uses software rendering on this Windows machine.
+  browser = await chromium.launch({ channel: 'chromium', executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
     (existsSync(chromium.executablePath()) ? undefined : 'C:/Program Files/Google/Chrome/Application/chrome.exe') });
   await mkdir('tests/shots', { recursive: true });
   for (const [width, height] of [[1440,900], [390,844]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
     const page = await context.newPage();
     page.on('pageerror', e => failures.push(e.message));
+    await page.addInitScript(recordGlyphs);
     await page.addInitScript(() => new PerformanceObserver(list => {
       window.lcp = list.getEntries().at(-1).startTime;
     }).observe({ type: 'largest-contentful-paint', buffered: true }));
@@ -98,6 +149,7 @@ try {
     const lcp = await page.evaluate(() => window.lcp);
     check(lcp > 0 && lcp <= 2500, width + ' LCP ms', lcp);
     await judgeLayers(page, shot);
+    await judgeLetters(page);
     const {violations} = await new AxeBuilder({page}).analyze();
     check(!violations.length, width + ' axe', violations.map(v => [v.id,v.nodes.map(n => n.failureSummary)]));
     const begin = page.getByRole('button', {name:'Begin'});
