@@ -1,0 +1,129 @@
+{
+  "differences": [
+    {
+      "id": "night",
+      "topic": "Time of day",
+      "painting_shows": "A golden sky lights Washington’s face and the ice around his boat.",
+      "history_says": "The army crossed on Christmas night. Washington reported that ice delayed the last of the artillery until three in the morning. The march to Trenton began close to four.",
+      "visual_change": "night",
+      "hotspot_id": "sky",
+      "confidence": "high",
+      "sources": [
+        {
+          "title": "Henry Knox to Lucy Knox, December 28, 1776",
+          "url": "https://hamilton.gilderlehrman.org/supporting-document/henry-knoxs-report-attack-trenton-1776",
+          "quote": "pass’d the River on Christmass night with allmost infinite difficulty",
+          "accessed": "2026-12-18",
+          "kind": "primary",
+          "verified": true
+        },
+        {
+          "title": "Washington to Congress, December 27, 1776",
+          "url": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/2403/Washington_1450-05.html#lf1450-05_head_051",
+          "quote": "it was three o’clock before the artillery could all be got over",
+          "accessed": "2026-12-18",
+          "kind": "primary",
+          "verified": true
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "weather",
+      "topic": "The winter storm",
+      "painting_shows": "Clouds gather overhead, but we can still pick out horses and soldiers in the distance.",
+      "history_says": "A nor’easter struck during the crossing. Wind drove snow and sleet across the river, making it hard for the crews to see.",
+      "visual_change": "sleet",
+      "hotspot_id": "shore",
+      "confidence": "high",
+      "sources": [
+        {
+          "title": "National Museum of the United States Army · Crossing the Delaware",
+          "url": "https://www.thenmusa.org/articles/crossing-the-delaware/",
+          "quote": "By 11 p.m., while the boats were crossing the river, a howling nor’easter made the miserable crossing even worse.",
+          "accessed": "2026-12-18",
+          "kind": "institutional",
+          "verified": true
+        },
+        {
+          "title": "Henry Knox to Lucy Knox, December 28, 1776",
+          "url": "https://hamilton.gilderlehrman.org/supporting-document/henry-knoxs-report-attack-trenton-1776",
+          "quote": "the night was cold & stormy It haild with great violence",
+          "accessed": "2026-12-18",
+          "kind": "primary",
+          "verified": true
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "flag",
+      "topic": "The national flag",
+      "painting_shows": "The Stars and Stripes rises above Washington’s boat.",
+      "history_says": "Congress adopted the Stars and Stripes as the national flag on June 14, 1777, nearly six months after the crossing.",
+      "visual_change": "flag",
+      "hotspot_id": "flag",
+      "confidence": "high",
+      "sources": [
+        {
+          "title": "National Archives · Celebrating Flag Day",
+          "url": "https://unwritten-record.blogs.archives.gov/2022/06/13/celebrating-flag-day/",
+          "quote": "“The Flag Act of 1777” was passed by the Second Continental Congress on June 14, 1777",
+          "accessed": "2026-12-18",
+          "kind": "institutional",
+          "verified": true
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "boats",
+      "topic": "The size of the boats",
+      "painting_shows": "A dozen people crowd into a small open boat. A rower can reach a boot over the side.",
+      "history_says": "Most of the troops crossed in Durham cargo boats, 40 to 60 feet long. Ferries carried the horses and heavy guns.",
+      "visual_change": "boat",
+      "hotspot_id": "boats",
+      "confidence": "high",
+      "sources": [
+        {
+          "title": "American Battlefield Trust · Trenton",
+          "url": "https://www.battlefields.org/learn/revolutionary-war/battles/trenton",
+          "quote": "Durham cargo vessels, which had a shallow draft and were 40 to 60 feet in length.",
+          "accessed": "2026-12-18",
+          "kind": "institutional",
+          "verified": true
+        },
+        {
+          "title": "Brown University Library · Washington Crossing the Delaware",
+          "url": "https://library.brown.edu/exhibits/firearms-in-stamps/items/pt3_washington_crossing_the_delaware.html",
+          "quote": "The boat is smaller and more crowded than the one that Washington used.",
+          "accessed": "2026-12-18",
+          "kind": "institutional",
+          "verified": true
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "monroe",
+      "topic": "The flag bearer",
+      "painting_shows": "The officer beside Washington is traditionally identified as James Monroe.",
+      "history_says": "James Monroe did cross the Delaware that evening, but he and Washington rode in separate boats.",
+      "visual_change": "other",
+      "hotspot_id": "bearer",
+      "confidence": "medium",
+      "sources": [
+        {
+          "title": "American Battlefield Trust · Future Presidents",
+          "url": "https://www.battlefields.org/learn/articles/future-presidents",
+          "quote": "Although Monroe did cross the river that evening, he was not in the same boat as General Washington",
+          "accessed": "2026-12-18",
+          "kind": "institutional",
+          "verified": true
+        }
+      ],
+      "verified": true
+    }
+  ],
+  "summary": "Leutze painted this scene in 1851. Letters from the men who crossed the Delaware on December 25–26, 1776, describe a stormy night and a race to reach Trenton before daylight."
+}

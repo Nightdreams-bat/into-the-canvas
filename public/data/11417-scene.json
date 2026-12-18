@@ -1,0 +1,89 @@
+{
+  "hotspots": [
+    {
+      "id": "washington",
+      "label": "George Washington",
+      "who_or_what": "Commander of the Continental Army",
+      "x": 0.424,
+      "y": 0.508,
+      "depth_hint": "front",
+      "story": "Follow the line of Washington’s gaze. His profile stands out against the brightest part of the sky. Below him, nearly everyone bends to the work of getting the boat across.",
+      "tour_order": 1
+    },
+    {
+      "id": "bearer",
+      "label": "The flag bearer",
+      "who_or_what": "An officer behind Washington",
+      "x": 0.505,
+      "y": 0.417,
+      "depth_hint": "front",
+      "story": "The young officer is traditionally identified as James Monroe. Look how little of him we can see. His face fits into the narrow gap between Washington’s shoulder and the folds of the flag.",
+      "tour_order": 2
+    },
+    {
+      "id": "flag",
+      "label": "Stars and Stripes",
+      "who_or_what": "The flag above the boat",
+      "x": 0.586,
+      "y": 0.361,
+      "depth_hint": "front",
+      "story": "A few stars show through the folds of blue. Trace the flagstaff down from its gold tip and it leads you straight back to the people in the boat.",
+      "tour_order": 3
+    },
+    {
+      "id": "rower",
+      "label": "At the bow",
+      "who_or_what": "The boatman in green",
+      "x": 0.261,
+      "y": 0.538,
+      "depth_hint": "front",
+      "story": "One boot reaches out over the ice. The boatman grips the long shaft with his hands far apart, one high above his head. Imagine trying to hold that position as the boat shifts.",
+      "tour_order": 4
+    },
+    {
+      "id": "ice",
+      "label": "Floating ice",
+      "who_or_what": "A broken slab beside the hull",
+      "x": 0.403,
+      "y": 0.836,
+      "depth_hint": "front",
+      "story": "Light catches the jagged edge of this slab just below Washington’s feet. In his report to Congress, Washington blamed ice for the delay that put his plan for a surprise attack at risk.",
+      "tour_order": 5
+    },
+    {
+      "id": "boats",
+      "label": "The other boats",
+      "who_or_what": "Horses and troops in the distance",
+      "x": 0.846,
+      "y": 0.464,
+      "depth_hint": "middle",
+      "story": "Look for the white horse behind the rowers on the right. Then follow the line of boats as they shrink into the distance. An entire army is on the move.",
+      "tour_order": 6
+    },
+    {
+      "id": "shore",
+      "label": "The far shore",
+      "who_or_what": "A low ridge beyond the river",
+      "x": 0.093,
+      "y": 0.429,
+      "depth_hint": "back",
+      "story": "Compare the tiny trees at the left edge with the figures in front. That narrow strip of land makes the open water feel vast.",
+      "tour_order": 7
+    },
+    {
+      "id": "sky",
+      "label": "A break in the clouds",
+      "who_or_what": "The glow above the horizon",
+      "x": 0.325,
+      "y": 0.283,
+      "depth_hint": "back",
+      "story": "Find the single point of light high on the left. Beneath it the clouds turn gold, and a narrow band of water picks up the same glow. What would vanish in darkness?",
+      "tour_order": 8
+    }
+  ],
+  "mood": {
+    "time_of_day": "dawn-like light",
+    "weather": "icy water under broken clouds",
+    "light_direction": "from the left, behind Washington"
+  }
+}
