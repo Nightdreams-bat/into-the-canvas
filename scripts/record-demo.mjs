@@ -26,8 +26,8 @@ try {
       return false;
     }
   }
-  await page.goto(url, { waitUntil: 'domcontentloaded' });
-  await shot('intro', () => button(/^(begin|step inside)/i).waitFor(), 3000);
+  await page.goto(url, { waitUntil: 'commit', timeout: 60000 });
+  await shot('intro', () => button(/^(begin|step inside)/i).waitFor({ timeout: 60000 }), 3000);
   await shot('enter painting', () => button(/^(begin|step inside)/i).click());
   await shot('first chapter', async () => {
     if (!(await button(/^next\b/i).isVisible())) await button(/^(start tour|tour|start story|story|chapters)$/i).click();
