@@ -1,5 +1,10 @@
 import { createDiorama } from './diorama.js';
 import { mountHotspots } from './hotspots.js';
+import { createStoryCard, createDifferenceCard } from './theme/folio-card.js';
+import { createTitlePage } from './theme/title-page.js';
+import { createGiltFrame } from './theme/frame.js';
+import { toRoman } from './theme/ornaments.js';
+import './theme/renaissance.css';
 import './ui.css';
 
 function element(tag, className, text) {
@@ -35,33 +40,14 @@ function verifiedDifferences(history, report) {
 }
 
 function renderStoryCard(data) {
-  const article = element('article', 'story-content');
-  article.append(
-    element('h2', '', data.label),
-    element('p', 'who', data.who_or_what),
-    element('p', 'story-copy', data.story),
-  );
-  return article;
+  return createStoryCard({ ...data, order: data.tour_order });
 }
 
 function renderDifferenceCard(data) {
-  const article = element('article', 'difference-card');
-  article.append(
-    element('h3', '', data.topic),
-    element('p', 'field-label', 'In the painting:'),
-    element('p', '', data.painting_shows),
-    element('p', 'field-label', 'In history:'),
-    element('p', '', data.history_says),
-  );
-  for (const source of data.sources) {
-    const note = element('div', 'source-links');
-    if (source.quote) note.append(element('blockquote', '', source.quote));
-    const link = element('a', '', source.title);
-    link.href = source.url;
+  const article = createDifferenceCard(data);
+  for (const link of article.querySelectorAll('a')) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    note.append(link);
-    article.append(note);
   }
   return article;
 }
@@ -81,17 +67,16 @@ async function boot() {
   ]);
   const spots = [...scene.hotspots].sort((a, b) => a.tour_order - b.tour_order);
   const differences = verifiedDifferences(history, report);
-  const titleScreen = element('section', 'title-screen');
-  const titleCopy = element('div', 'title-copy');
-  const enterButton = button('Step inside', 'button-primary enter-button');
-  titleCopy.append(
-    element('h1', '', 'Into the Canvas'),
-    element('p', 'painting-title', meta.title + ' · ' + meta.artist + ', ' + meta.date),
-    enterButton,
-  );
-  titleScreen.append(titleCopy);
+  const creditText = 'The Metropolitan Museum of Art · ' + meta.creditLine;
+  const titleScreen = createTitlePage({
+    title: 'Into the Canvas',
+    subtitle: meta.title + ' · ' + meta.artist + ', ' + meta.date,
+    credit: creditText,
+    onEnter: enter,
+  });
+  titleScreen.querySelector('button').setAttribute('aria-label', 'Step inside');
   const topbar = element('header', 'topbar');
-  const controls = element('div', 'controls');
+  const controls = element('div', 'controls folio-controls');
   const tourButton = button('Tour', 'button-quiet');
   const realityButton = button('Show Reality', 'button-toggle');
   realityButton.setAttribute('aria-pressed', 'false');
@@ -100,23 +85,25 @@ async function boot() {
   const card = element('aside', 'story-card');
   card.hidden = true;
   card.setAttribute('aria-live', 'polite');
-  const panel = element('section', 'reality-panel');
+  const panel = element('section', 'reality-panel folio-paper');
   panel.hidden = true;
-  const credit = element('a', 'credit-line', 'The Metropolitan Museum of Art · ' + meta.creditLine);
+  const credit = element('a', 'credit-line', creditText);
   credit.href = meta.objectURL;
   credit.rel = 'noopener noreferrer';
   credit.target = '_blank';
-  const tourNav = element('nav', 'tour-nav');
+  const tourNav = element('nav', 'tour-nav folio-controls');
   tourNav.hidden = true;
   const previous = button('Previous');
   const next = button('Next');
   const stop = button('Stop tour');
-  tourNav.append(previous, next, stop);
+  const order = element('span', 'tour-order');
+  tourNav.append(previous, order, next, stop);
   stage.append(titleScreen, topbar, card, panel, credit, tourNav);
 
   let markers;
   const diorama = await createDiorama({
     canvas,
+    createGiltFrame,
     imageUrl: meta.originalURL ? '/paintings/11417-hd.jpg' : '/paintings/11417.jpg',
     depthUrl: '/paintings/11417-depth.png',
     onFrame: () => markers?.update(),
@@ -155,6 +142,7 @@ async function boot() {
     clearTimeout(timer);
     tourIndex = (index + spots.length) % spots.length;
     showStory(spots[tourIndex]);
+    order.textContent = toRoman(tourIndex + 1) + ' / ' + toRoman(spots.length);
     tourNav.hidden = false;
     timer = setTimeout(() => visit(tourIndex + 1), 5000);
   }
@@ -203,6 +191,7 @@ async function boot() {
     const fromStory = !card.hidden && differences.find(diff => diff.hotspot_id === selected);
     closeStory();
     reality = value;
+    document.documentElement.dataset.mode = value ? 'reality' : 'painting';
     diorama.setReality(value);
     stage.classList.toggle('is-reality', value);
     realityButton.textContent = value ? 'Show Painting' : 'Show Reality';
@@ -217,13 +206,13 @@ async function boot() {
     }
   }
 
-  enterButton.onclick = () => {
+  function enter() {
     titleScreen.classList.add('is-dismissed');
     titleScreen.inert = true;
     stage.classList.add('is-entered');
     diorama.enter();
     tourButton.focus({ preventScroll: true });
-  };
+  }
   tourButton.onclick = () => visit(0);
   previous.onclick = () => visit(tourIndex - 1);
   next.onclick = () => visit(tourIndex + 1);

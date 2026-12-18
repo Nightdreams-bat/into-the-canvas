@@ -74,14 +74,15 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
   const slope = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const depthScale = height * 0.35;
   let referenceDistance;
-  const frame = createGiltFrame?.(THREE, width, height);
+  const rail = height * 0.036;
+  const frame = createGiltFrame(THREE, width, height, { railWidth: rail });
   const gallery = new THREE.Scene();
   const frameCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
   frameCamera.position.z = 5;
   const keyLight = new THREE.DirectionalLight(0xffe6bc, 2.7);
   keyLight.position.set(-2, 4, 5);
   gallery.add(keyLight, new THREE.AmbientLight(0xfff0d7, 1.6));
-  if (frame) gallery.add(frame);
+  gallery.add(frame);
   const viewport = new THREE.Vector4();
   const size = new THREE.Vector2();
 
@@ -130,10 +131,16 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
     renderer.setSize(w, h, false);
     size.set(w, h);
     // Clip the moving canvas to the fixed inner lip of the physical frame.
-    const scale = Math.min(w * 0.94 / width, h * 0.91 / height);
-    const vw = frame ? Math.round(width * scale) : w;
-    const vh = frame ? Math.round(height * scale) : h;
-    viewport.set(Math.round((w - vw) / 2), Math.round((h - vh) / 2), vw, vh);
+    const portrait = h > w;
+    const top = Math.min(64, h * 0.13);
+    const bottom = Math.min(40, h * 0.085);
+    const scale = Math.min((w - 24) / (width + 2 * rail), (h - top - bottom) / (height + 2 * rail));
+    const vw = Math.round(width * scale);
+    const vh = Math.round(height * scale);
+    const offsetY = portrait ? h / 2 - top - (height / 2 + rail) * scale : (bottom - top) / 2;
+    viewport.set(Math.round((w - vw) / 2), Math.round((h - vh) / 2 + offsetY), vw, vh);
+    frameCamera.position.y = -offsetY / scale;
+    canvas.parentElement.style.setProperty('--painting-bottom', (h - viewport.y + rail * scale) + 'px');
     frameCamera.right = w / (2 * scale);
     frameCamera.left = -frameCamera.right;
     frameCamera.top = h / (2 * scale);
@@ -178,19 +185,17 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
     const limitY = Math.max(0, height / 2 - halfHeight - margin);
     const centerX = THREE.MathUtils.clamp(framing.x, -limitX, limitX);
     const centerY = THREE.MathUtils.clamp(framing.y, -limitY, limitY);
-    camera.position.set(centerX + shiftX, centerY + shiftY, distance);
+    camera.position.set(shiftX, shiftY, distance);
     // Off-axis projection pins the mid-plane while the foreground shifts against it.
-    camera.projectionMatrix.elements[8] = -shiftX / halfWidth;
-    camera.projectionMatrix.elements[9] = -shiftY / halfHeight;
+    camera.projectionMatrix.elements[8] = (centerX - shiftX) / halfWidth;
+    camera.projectionMatrix.elements[9] = (centerY - shiftY) / halfHeight;
     reality.update(now, delta);
     renderer.clear();
     renderer.setViewport(viewport);
     renderer.render(scene, camera);
-    if (frame) {
-      renderer.setViewport(0, 0, size.x, size.y);
-      renderer.clearDepth();
-      renderer.render(gallery, frameCamera);
-    }
+    renderer.setViewport(0, 0, size.x, size.y);
+    renderer.clearDepth();
+    renderer.render(gallery, frameCamera);
     onFrame({ renderer, scene, camera, reality: reality.value });
     raf = requestAnimationFrame(animate);
   }
@@ -236,9 +241,12 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
     document.documentElement.removeEventListener('pointerleave', onPointerLeave);
     window.removeEventListener('resize', resize);
     reality.dispose();
-    frame?.traverse(child => {
+    frame.traverse(child => {
       child.geometry?.dispose();
-      if (child.material) [child.material].flat().forEach(material => material.dispose());
+      if (child.material) {
+        child.material.bumpMap?.dispose();
+        child.material.dispose();
+      }
     });
     geometry.dispose();
     material.dispose();
