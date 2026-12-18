@@ -40,13 +40,30 @@ try {
         const ctx = sample.getContext('2d');
         ctx.drawImage(canvas, 0, 0, sample.width, sample.height);
         const data = ctx.getImageData(0, 0, sample.width, sample.height).data;
+        // Locate the opaque artwork independently of the camera. Exclude its
+        // gilded rails and the transparent area reserved for the side panel.
+        let left = sample.width, top = sample.height, right = 0, bottom = 0;
+        for (let y = 0; y < sample.height; y++) {
+          for (let x = 0; x < sample.width; x++) {
+            if (data[(y * sample.width + x) * 4 + 3] < 240) continue;
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+          }
+        }
         const values = [];
-        for (let i = 0; i < data.length; i += 4) {
-          values.push(Math.round(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]));
+        const dx = Math.ceil((right - left) * 0.055);
+        const dy = Math.ceil((bottom - top) * 0.055);
+        for (let y = top + dy; y <= bottom - dy; y++) {
+          for (let x = left + dx; x <= right - dx; x++) {
+            const i = (y * sample.width + x) * 4;
+            values.push(Math.round(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]));
+          }
         }
         const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
         const variance = values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length;
-        resolve({ mean, variance, values });
+        resolve({ mean, variance, values, frameRight: (right + 1) * canvas.clientWidth / sample.width });
       });
     }));
   }
@@ -72,6 +89,8 @@ try {
   await page.mouse.move(640, 360);
   await page.waitForTimeout(2800);
   const night = await pixels();
+  const panel = await page.locator('.reality-panel').boundingBox();
+  const gap = panel.x - night.frameRight;
   const nightShot = await page.screenshot({ path: 'tests/shots/reality.png' });
   const report = await page.evaluate(async () => (await fetch('/data/11417-sources-report.json')).json());
   const allowed = new Set(report.differences.filter(d => d.verified === true)
@@ -107,7 +126,9 @@ try {
   const middle = Math.floor(deltas.length / 2);
   const median = (deltas[middle] + deltas[Math.floor((deltas.length - 1) / 2)]) / 2;
   check('Median frame time at 1280×720', median <= 20, median.toFixed(2) + ' ms over ' + deltas.length + ' frames');
-  check('Both screenshots saved', dayShot.length > 0 && nightShot.length > 0 && !dayShot.equals(nightShot));
+  check('Both screenshots saved with the frame clear of the panel',
+    dayShot.length > 0 && nightShot.length > 0 && !dayShot.equals(nightShot) && gap >= 24,
+    gap.toFixed(1) + ' px clearance');
   check('Page ran without console errors', errors.length === 0, errors.join(' | '));
   const result = { checked_at: new Date().toISOString(), checks, frame_time_ms: median, kept: report.kept, dropped: report.dropped };
   await writeFile('tests/judge-results.json', JSON.stringify(result, null, 2) + '\n');

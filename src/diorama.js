@@ -45,52 +45,69 @@ const fragmentShader = `
   }
 `;
 
-/**
- * Creates a self-contained Three.js scene on the supplied canvas.
- * Image and depth files should have matching dimensions and aspect ratios.
- */
-export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFrame, onFrame = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, powerPreference: 'high-performance' });
-  renderer.autoClear = false;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NoToneMapping;
+function textureFromBitmap(bitmap) {
+  // WebGL ignores flipY on ImageBitmap. Copy once so uploads use the same
+  // top-left origin as the photograph and the depth estimator.
+  const image = document.createElement('canvas');
+  image.width = bitmap.width;
+  image.height = bitmap.height;
+  image.getContext('2d').drawImage(bitmap, 0, 0);
+  return new THREE.CanvasTexture(image);
+}
 
+async function prepareTextures(source) {
+  const loader = new THREE.TextureLoader();
+  const image = source.texture?.image ?? source.imageBitmap;
   const [painting, depth] = await Promise.all([
-    new THREE.TextureLoader().loadAsync(imageUrl),
-    new THREE.TextureLoader().loadAsync(depthUrl),
+    image ? textureFromBitmap(image) : loader.loadAsync(source.imageUrl),
+    source.depthCanvas ? new THREE.CanvasTexture(source.depthCanvas) : loader.loadAsync(source.depthUrl),
   ]);
   // Grade in display space so the unmodified JPEG passes through at full brightness.
   painting.colorSpace = THREE.NoColorSpace;
   depth.minFilter = THREE.LinearFilter;
   depth.generateMipmaps = false;
   depth.colorSpace = THREE.NoColorSpace;
+  return { painting, depth };
+}
+
+function readDepth(image) {
+  const sample = document.createElement('canvas');
+  sample.width = image.width;
+  sample.height = image.height;
+  const context = sample.getContext('2d');
+  context.drawImage(image, 0, 0);
+  return context.getImageData(0, 0, sample.width, sample.height).data;
+}
+
+export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {}, ...source }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, powerPreference: 'high-performance' });
+  renderer.autoClear = false;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
 
   const scene = new THREE.Scene();
-  const aspect = painting.image.width / painting.image.height;
   const height = 2;
-  const width = height * aspect;
+  let width, rail, frame, depthPixels;
+  let loadId = 0;
   const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 80);
   const slope = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const depthScale = height * 0.35;
   let referenceDistance;
-  const rail = height * 0.036;
-  const frame = createGiltFrame(THREE, width, height, { railWidth: rail });
   const gallery = new THREE.Scene();
   const frameCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
   frameCamera.position.z = 5;
   const keyLight = new THREE.DirectionalLight(0xffe6bc, 2.7);
   keyLight.position.set(-2, 4, 5);
   gallery.add(keyLight, new THREE.AmbientLight(0xfff0d7, 1.6));
-  gallery.add(frame);
   const viewport = new THREE.Vector4();
   const size = new THREE.Vector2();
 
   const material = new THREE.ShaderMaterial({
     uniforms: {
-      uPainting: { value: painting },
-      uDepth: { value: depth },
-      uDepthTexel: { value: new THREE.Vector2(1 / depth.image.width, 1 / depth.image.height) },
+      uPainting: { value: null },
+      uDepth: { value: null },
+      uDepthTexel: { value: new THREE.Vector2() },
       uDepthScale: { value: depthScale },
       uReferenceDistance: { value: 1 },
       uReality: { value: 0 },
@@ -98,21 +115,12 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
     vertexShader,
     fragmentShader,
   });
-  const geometry = new THREE.PlaneGeometry(width, height, 512, 288);
+  const geometry = new THREE.PlaneGeometry(1, height, 512, 288);
   const mesh = new THREE.Mesh(geometry, material);
   scene.add(mesh);
 
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const reality = createReality({ scene, material, reducedMotion });
-  let depthPixels = null;
-  try {
-    const sampleCanvas = document.createElement('canvas');
-    sampleCanvas.width = depth.image.width;
-    sampleCanvas.height = depth.image.height;
-    const context = sampleCanvas.getContext('2d', { willReadFrequently: true });
-    context.drawImage(depth.image, 0, 0);
-    depthPixels = context.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
-  } catch { /* Cross-origin depth textures still render; project falls back to the mid-plane. */ }
   const pointer = new THREE.Vector2();
   const destination = new THREE.Vector2();
   const focusFrom = new THREE.Vector3();
@@ -123,6 +131,61 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
   let disposed = false;
   let lastTime = performance.now();
   let raf = 0;
+  let sidePanel;
+  let reserved = 0;
+  let targetReserved = 0;
+  let startReserved = 0;
+  let panelAt = 0;
+
+  function setPanel(panel) {
+    sidePanel = panel;
+    startReserved = reserved;
+    targetReserved = panel && size.x > size.y ? size.x - panel.offsetLeft + 24 : 0;
+    panelAt = performance.now();
+  }
+
+  function releasePainting() {
+    material.uniforms.uPainting.value?.dispose();
+    material.uniforms.uDepth.value?.dispose();
+    if (!frame) return;
+    gallery.remove(frame);
+    frame.traverse(child => {
+      child.geometry?.dispose();
+      child.material?.bumpMap?.dispose();
+      child.material?.dispose();
+    });
+  }
+
+  async function loadPainting(next) {
+    const request = ++loadId;
+    const { painting, depth } = await prepareTextures(next);
+    if (disposed || request !== loadId) {
+      painting.dispose();
+      depth.dispose();
+      return false;
+    }
+    const aspect = (next.width ?? painting.image.width) / (next.height ?? painting.image.height);
+    if (!Number.isFinite(aspect) || aspect <= 0 || !depth.image.width || !depth.image.height) {
+      painting.dispose();
+      depth.dispose();
+      throw new Error('Invalid image or depth dimensions');
+    }
+    const samples = next.depthCanvas ? null : readDepth(depth.image);
+    releasePainting();
+    width = height * aspect;
+    mesh.scale.x = width;
+    rail = Math.min(width, height) * 0.036;
+    frame = createGiltFrame(THREE, width, height, { railWidth: rail });
+    gallery.add(frame);
+    depthPixels = samples;
+    material.uniforms.uPainting.value = painting;
+    material.uniforms.uDepth.value = depth;
+    material.uniforms.uDepthTexel.value.set(1 / depth.image.width, 1 / depth.image.height);
+    framing.set(0, 0, 0);
+    resetFocus();
+    resize();
+    return true;
+  }
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -130,15 +193,24 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
     const h = Math.max(1, rect.height || window.innerHeight);
     renderer.setSize(w, h, false);
     size.set(w, h);
+    setPanel(sidePanel);
+    reserved = startReserved = targetReserved;
+    fitFrame();
+  }
+
+  function fitFrame() {
+    const { x: w, y: h } = size;
     // Clip the moving canvas to the fixed inner lip of the physical frame.
-    const portrait = h > w;
+    const portrait = h > w && !!depthPixels;
     const top = Math.min(64, h * 0.13);
     const bottom = Math.min(40, h * 0.085);
-    const scale = Math.min((w - 24) / (width + 2 * rail), (h - top - bottom) / (height + 2 * rail));
-    const vw = Math.round(width * scale);
-    const vh = Math.round(height * scale);
+    const availableWidth = Math.max(1, w - reserved);
+    const scale = Math.min(Math.max(1, availableWidth - 24) / (width + 2 * rail), (h - top - bottom) / (height + 2 * rail));
+    const vw = Math.max(1, Math.round(width * scale));
+    const vh = Math.max(1, Math.round(height * scale));
     const offsetY = portrait ? h / 2 - top - (height / 2 + rail) * scale : (bottom - top) / 2;
-    viewport.set(Math.round((w - vw) / 2), Math.round((h - vh) / 2 + offsetY), vw, vh);
+    viewport.set(Math.round((availableWidth - vw) / 2), Math.round((h - vh) / 2 + offsetY), vw, vh);
+    frameCamera.position.x = reserved / (2 * scale);
     frameCamera.position.y = -offsetY / scale;
     canvas.parentElement.style.setProperty('--painting-bottom', (h - viewport.y + rail * scale) + 'px');
     frameCamera.right = w / (2 * scale);
@@ -160,15 +232,20 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
     );
   }
   function onPointerLeave() { destination.set(0, 0); }
+  await loadPainting(source);
   window.addEventListener('pointermove', onPointerMove);
   document.documentElement.addEventListener('pointerleave', onPointerLeave);
   window.addEventListener('resize', resize);
-  resize();
 
   function animate(now) {
     if (disposed) return;
     const delta = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
+    if (reserved !== targetReserved) {
+      const progress = reducedMotion ? 1 : THREE.MathUtils.smoothstep(now - panelAt, 0, 850);
+      reserved = THREE.MathUtils.lerp(startReserved, targetReserved, progress);
+      fitFrame();
+    }
     pointer.lerp(destination, 1 - Math.exp(-delta * 3.2));
     const intro = entered && !reducedMotion ? THREE.MathUtils.smoothstep(now - enteredAt, 0, 6000) : 0;
     const focusProgress = reducedMotion ? 1 : THREE.MathUtils.smoothstep(now - focusAt, 0, 1200);
@@ -176,7 +253,7 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
     const distance = referenceDistance * (0.973 - 0.058 * intro - 0.15 * framing.z);
     const halfHeight = distance * slope;
     const halfWidth = halfHeight * camera.aspect;
-    const pan = entered && !reducedMotion ? Math.min(0.15, referenceDistance * 0.05) : 0;
+    const pan = entered && !reducedMotion ? Math.min(0.15, width * 0.075) : 0;
     const shiftX = pointer.x * pan;
     const shiftY = pointer.y * pan;
     // Keep room for the apparent movement of the closest displaced border.
@@ -219,6 +296,7 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
   function project(x, y) {
     const point = new THREE.Vector3((x - 0.5) * width, (0.5 - y) * height, 0);
     if (depthPixels) {
+      const depth = material.uniforms.uDepth.value;
       const px = THREE.MathUtils.clamp(Math.floor(x * depth.image.width), 0, depth.image.width - 1);
       const py = THREE.MathUtils.clamp(Math.floor(y * depth.image.height), 0, depth.image.height - 1);
       const d = depthPixels[(py * depth.image.width + px) * 4] / 255;
@@ -243,19 +321,11 @@ export async function createDiorama({ canvas, imageUrl, depthUrl, createGiltFram
     document.documentElement.removeEventListener('pointerleave', onPointerLeave);
     window.removeEventListener('resize', resize);
     reality.dispose();
-    frame.traverse(child => {
-      child.geometry?.dispose();
-      if (child.material) {
-        child.material.bumpMap?.dispose();
-        child.material.dispose();
-      }
-    });
+    releasePainting();
     geometry.dispose();
     material.dispose();
-    painting.dispose();
-    depth.dispose();
     renderer.dispose();
   }
 
-  return { enter, setReality, focus, resetFocus, project, dispose };
+  return { enter, setReality, setPanel, focus, resetFocus, project, loadPainting, dispose };
 }

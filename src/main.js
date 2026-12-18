@@ -95,13 +95,17 @@ async function boot() {
   tourNav.append(previous, order, next, stop);
   stage.append(titleScreen, topbar, card, panel, credit, tourNav);
 
+  const original = {
+    imageUrl: meta.originalURL ? '/paintings/11417-hd.jpg' : '/paintings/11417.jpg',
+    depthUrl: '/paintings/11417-depth.png',
+  };
   let markers;
+  let curated = true;
   const diorama = await createDiorama({
     canvas,
     createGiltFrame,
-    imageUrl: meta.originalURL ? '/paintings/11417-hd.jpg' : '/paintings/11417.jpg',
-    depthUrl: '/paintings/11417-depth.png',
-    onFrame: () => markers?.update(),
+    ...original,
+    onFrame: () => { if (curated) markers?.update(); },
   });
   let reality = false;
   let tourIndex = -1;
@@ -119,6 +123,7 @@ async function boot() {
     card.hidden = true;
     markers.highlight('');
     diorama.resetFocus();
+    diorama.setPanel(null);
   }
 
   function showStory(spot) {
@@ -128,9 +133,9 @@ async function boot() {
     const close = button('×', 'icon-button');
     close.setAttribute('aria-label', 'Close story');
     close.onclick = closeStory;
-    card.classList.toggle('on-left', spot.x > 0.6);
     card.replaceChildren(close, renderStoryCard(spot));
     card.hidden = false;
+    diorama.setPanel(card);
     card.scrollTop = 0;
   }
 
@@ -158,7 +163,7 @@ async function boot() {
     const match = differences.find(diff => diff.hotspot_id === spot.id);
     if (match) {
       highlightDifference(match);
-      notes.get(match.id).scrollIntoView({ block: 'nearest' });
+      panel.scrollTop = notes.get(match.id).offsetTop;
     }
   }
 
@@ -203,13 +208,14 @@ async function boot() {
     stage.classList.toggle('is-reality', value);
     realityButton.textContent = value ? 'Show Painting' : 'Show Reality';
     realityButton.setAttribute('aria-pressed', String(value));
-    panel.hidden = !value;
-    tourButton.hidden = value;
-    markers.setEnabled(value ? differences.map(diff => diff.hotspot_id) : null);
-    if (value && differences.length) {
+    panel.hidden = !value || !curated;
+    diorama.setPanel(panel.hidden ? null : panel);
+    tourButton.hidden = value || !curated;
+    const active = value ? differences.map(diff => diff.hotspot_id) : null;
+    markers.setEnabled(curated ? active : []);
+    if (curated && value && differences.length) {
       highlightDifference(fromStory || differences[0]);
-      panel.scrollTop = 0;
-      if (fromStory) notes.get(fromStory.id).scrollIntoView({ block: 'start' });
+      panel.scrollTop = fromStory ? notes.get(fromStory.id).offsetTop : 0;
     }
   }
 
@@ -218,7 +224,16 @@ async function boot() {
     titleScreen.inert = true;
     stage.classList.add('is-entered');
     diorama.enter();
-    tourButton.focus({ preventScroll: true });
+    (curated ? tourButton : realityButton).focus({ preventScroll: true });
+  }
+  async function loadPainting(source = original) {
+    if (!await diorama.loadPainting(source)) return;
+    curated = source === original;
+    index.hidden = !curated;
+    credit.hidden = !curated;
+    canvas.setAttribute('aria-label', curated ? meta.title : 'Your painting');
+    setReality(false);
+    enter();
   }
   tourButton.onclick = () => visit(0);
   previous.onclick = () => visit(tourIndex - 1);
