@@ -31,6 +31,17 @@ const vertexShader = `
 const fragmentShader = `
   uniform sampler2D uPainting;
   uniform float uReality;
+  uniform vec4 uLamp;
+  uniform float uStrength;
+  uniform float uPlane;
+  uniform float uWipe;
+  uniform float uTime;
+
+  float sleet(vec2 uv) {
+    vec2 grid = vec2(uv.x + uv.y * .32, uv.y + uTime * .4) * vec2(420., 56.);
+    float seed = fract(sin(dot(floor(grid), vec2(127.1, 311.7))) * 43758.5453);
+    return smoothstep(.83, 1., seed) * (1. - smoothstep(.06, .48, length(fract(grid) - .5)));
+  }
   varying vec2 vUv;
   varying float vDepth;
   void main() {
@@ -41,7 +52,29 @@ const fragmentShader = `
     cold = 0.25 * cold + vec3(0.008, 0.023, 0.043);
     float fog = (1.0 - smoothstep(0.18, 0.78, vDepth)) * 0.5;
     cold = mix(cold, vec3(0.21, 0.30, 0.40), fog);
-    gl_FragColor = vec4(mix(color, cold, uReality), texel.a);
+    color = mix(color, cold, uReality);
+    if (uStrength > 0.) {
+      vec2 local = (vUv - uLamp.xy) / uLamp.zw;
+      float radius = length(local);
+      float separation = abs(vDepth - uPlane);
+      float depthWeight = 1. - smoothstep(.035, .29, separation);
+      float pool = 1. - smoothstep(.42, 1.53, radius + .29 * (1. - depthWeight));
+      pool *= .63 + .37 * depthWeight;
+      float rim = smoothstep(.012, .075, fwidth(vDepth)) * pool;
+      vec3 soft = texture2D(uPainting, vUv, 2.15).rgb;
+      vec3 shadow = mix(color, soft, .75 * (1. - depthWeight));
+      shadow = mix(shadow, vec3(gray), .23) * .17;
+      vec3 gold = vec3(1., .84, .58);
+      vec3 lit = color * vec3(1.16, 1.08, .95) + gold * (.055 + rim * .13);
+      if (uWipe > 0.) {
+        float edge = mix(-1.6, 1.6, uWipe) - local.x;
+        float record = smoothstep(-.018, .018, edge);
+        lit = mix(lit, cold * 1.45 + .28 * sleet(vUv), record);
+        lit += gold * (1. - smoothstep(0., .018, abs(edge))) * .8;
+      }
+      color = mix(color, mix(shadow, lit, pool), uStrength);
+    }
+    gl_FragColor = vec4(color, texel.a);
   }
 `;
 
@@ -111,6 +144,11 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
       uDepthScale: { value: depthScale },
       uReferenceDistance: { value: 1 },
       uReality: { value: 0 },
+      uStrength: { value: 0 },
+      uLamp: { value: new THREE.Vector4(.5, .5, .1, .2) },
+      uPlane: { value: 0 },
+      uWipe: { value: 0 },
+      uTime: { value: 0 },
     },
     vertexShader,
     fragmentShader,
@@ -126,7 +164,16 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
   const focusFrom = new THREE.Vector3();
   const focusTo = new THREE.Vector3();
   const framing = new THREE.Vector3();
-  let focusAt = 0;
+  const lampFrom = new THREE.Vector4();
+  const lampTo = new THREE.Vector4(.5, .5, .1, .2);
+  let planeFrom = 0, planeTo = 0;
+  let focusAt = 0, chapterAt = 0, push = 0, previousPush = 0;
+
+  function frameSubject() {
+    const target = size.y > size.x ? .5 : lampTo.x < .5 ? .32 : .68;
+    focusTo.x = (lampTo.x - target) * width;
+    focusTo.y = (lampTo.y - .5) * height * .32;
+  }
   let entered = false;
   let disposed = false;
   let lastTime = performance.now();
@@ -183,6 +230,7 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
     material.uniforms.uDepthTexel.value.set(1 / depth.image.width, 1 / depth.image.height);
     reality.setReality(false, true);
     framing.set(0, 0, 0);
+    focusTo.z = 0;
     resetFocus();
     sidePanel = null;
     resize();
@@ -195,6 +243,7 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
     const h = Math.max(1, rect.height || window.innerHeight);
     renderer.setSize(w, h, false);
     size.set(w, h);
+    if (focusTo.z) frameSubject();
     setPanel(sidePanel);
     reserved = startReserved = targetReserved;
     fitFrame();
@@ -205,16 +254,20 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
     // Clip the moving canvas to the fixed inner lip of the physical frame.
     const portrait = h > w && !!depthPixels;
     const top = Math.min(64, h * 0.13);
-    const bottom = depthPixels ? Math.min(40, h * 0.085) : w < 760 ? 124 : 80;
+    const story = framing.z;
+    const bottom = depthPixels ? Math.min(40 + story * 44, h * .11) : w < 760 ? 124 : 80;
     const availableWidth = Math.max(1, w - reserved);
     const scale = Math.min(Math.max(1, availableWidth - 24) / (width + 2 * rail), (h - top - bottom) / (height + 2 * rail));
     const vw = Math.max(1, Math.round(width * scale));
-    const vh = Math.max(1, Math.round(height * scale));
-    const offsetY = portrait ? h / 2 - top - (height / 2 + rail) * scale : (bottom - top) / 2;
+    // A taller aperture on phones crops the sides without stretching the image.
+    const extra = portrait ? story * Math.max(0, Math.min(h * .42, h - 444) - height * scale) : 0;
+    const vh = Math.max(1, Math.round(height * scale + extra));
+    frame.scale.y = vh / (height * scale);
+    const offsetY = portrait ? h / 2 - top - vh / 2 - rail * scale * frame.scale.y : (bottom - top) / 2;
     viewport.set(Math.round((availableWidth - vw) / 2), Math.round((h - vh) / 2 + offsetY), vw, vh);
     frameCamera.position.x = reserved / (2 * scale);
     frameCamera.position.y = -offsetY / scale;
-    canvas.parentElement.style.setProperty('--painting-bottom', (h - viewport.y + rail * scale) + 'px');
+    canvas.parentElement.style.setProperty('--painting-bottom', (h - viewport.y + rail * scale * frame.scale.y) + 'px');
     frameCamera.right = w / (2 * scale);
     frameCamera.left = -frameCamera.right;
     frameCamera.top = h / (2 * scale);
@@ -252,7 +305,18 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
     const intro = entered && !reducedMotion ? THREE.MathUtils.smoothstep(now - enteredAt, 0, 6000) : 0;
     const focusProgress = reducedMotion ? 1 : THREE.MathUtils.smoothstep(now - focusAt, 0, 1200);
     framing.lerpVectors(focusFrom, focusTo, focusProgress);
-    const distance = referenceDistance * (0.973 - 0.058 * intro - 0.15 * framing.z);
+    const previousStrength = material.uniforms.uStrength.value;
+    if (previousStrength !== framing.z) fitFrame();
+    const uniforms = material.uniforms;
+    uniforms.uStrength.value = framing.z;
+    uniforms.uLamp.value.lerpVectors(lampFrom, lampTo, focusProgress);
+    uniforms.uPlane.value = THREE.MathUtils.lerp(planeFrom, planeTo, focusProgress);
+    uniforms.uTime.value = reducedMotion ? 0 : now * .001;
+    // Ease back from the previous chapter's distance while the light travels.
+    const age = now - chapterAt;
+    push = reducedMotion ? 0 : previousPush * (1 - THREE.MathUtils.smoothstep(age, 0, 1800))
+      + THREE.MathUtils.smoothstep(age, 0, 16500);
+    const distance = referenceDistance * (0.973 - 0.058 * intro - (.022 + .066 * push) * framing.z);
     const halfHeight = distance * slope;
     const halfWidth = halfHeight * camera.aspect;
     const pan = entered && !reducedMotion ? Math.min(0.15, width * 0.075) : 0;
@@ -285,12 +349,28 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
 
   function enter() { entered = true; enteredAt = performance.now(); }
   function setReality(enabled) { reality.setReality(Boolean(enabled)); }
-  function focus(x, y) {
+  function setWipe(value) { material.uniforms.uWipe.value = value; }
+  function focus([x, y, rx, ry], detail) {
+    const { width: w, height: h } = material.uniforms.uDepth.value.image;
+    const index = Math.floor(y * h) * w + Math.floor(x * w);
+    const opening = focusTo.z === 0;
+    if (!detail) {
+      previousPush = opening ? 0 : push;
+      chapterAt = performance.now();
+    }
+    lampTo.set(x, 1 - y, rx, ry);
+    planeTo = depthPixels[index * 4] / 255;
+    lampFrom.copy(opening ? lampTo : material.uniforms.uLamp.value);
+    planeFrom = opening ? planeTo : material.uniforms.uPlane.value;
     focusFrom.copy(framing);
     focusAt = performance.now();
-    focusTo.set((x - 0.5) * width, (0.5 - y) * height, 1);
+    focusTo.z = 1;
+    frameSubject();
   }
   function resetFocus() {
+    lampFrom.copy(material.uniforms.uLamp.value);
+    planeFrom = material.uniforms.uPlane.value;
+    setWipe(0);
     focusFrom.copy(framing);
     focusAt = performance.now();
     focusTo.set(0, 0, 0);
@@ -330,5 +410,5 @@ export async function createDiorama({ canvas, createGiltFrame, onFrame = () => {
     renderer.dispose();
   }
 
-  return { enter, setReality, setPanel, focus, resetFocus, project, loadPainting, dispose };
+  return { enter, setReality, setPanel, setWipe, focus, resetFocus, project, loadPainting, dispose };
 }

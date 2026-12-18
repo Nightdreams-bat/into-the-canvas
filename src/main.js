@@ -1,6 +1,7 @@
 import { createDiorama } from './diorama.js';
 import { mountHotspots } from './hotspots.js';
-import { createStoryCard, createDifferenceCard } from './theme/folio-card.js';
+import { createChapters } from './chapters.js';
+import { createDifferenceCard } from './theme/folio-card.js';
 import { createTitlePage } from './theme/title-page.js';
 import { createGiltFrame } from './theme/frame.js';
 import { toRoman } from './theme/ornaments.js';
@@ -35,10 +36,6 @@ function verifiedDifferences(history, report) {
   });
 }
 
-function renderStoryCard(data) {
-  return createStoryCard({ ...data, order: data.tour_order });
-}
-
 function renderDifferenceCard(data) {
   const article = createDifferenceCard(data);
   for (const link of article.querySelectorAll('a')) {
@@ -52,7 +49,7 @@ async function boot() {
   const stage = element('main', 'stage');
   const canvas = element('canvas', 'stage-canvas');
   canvas.setAttribute('aria-label', 'Washington Crossing the Delaware diorama');
-  const loading = element('div', 'loading', 'Preparing the painting…');
+  const loading = element('div', 'loading', 'Preparing the painting.');
   loading.setAttribute('role', 'status');
   stage.append(canvas, loading);
   document.getElementById('app').replaceChildren(stage);
@@ -73,7 +70,7 @@ async function boot() {
   titleScreen.querySelector('button').setAttribute('aria-label', 'Step inside');
   const topbar = element('header', 'topbar');
   const controls = element('div', 'controls folio-controls');
-  const tourButton = button('Tour', 'button-quiet');
+  const tourButton = button('Start tour', 'button-quiet');
   const realityButton = button('Show Reality', 'button-toggle');
   realityButton.setAttribute('aria-pressed', 'false');
   const uploadLabel = 'Bring your own painting';
@@ -82,23 +79,12 @@ async function boot() {
   titleScreen.querySelector('.folio-title-copy').append(titleUpload);
   controls.append(headerUpload, tourButton, realityButton);
   topbar.append(element('div', 'brand', 'Into the Canvas'), controls);
-  const card = element('aside', 'story-card');
-  card.hidden = true;
-  card.setAttribute('aria-live', 'polite');
   const panel = element('section', 'reality-panel folio-paper');
   panel.hidden = true;
   const credit = element('a', 'credit-line', creditText);
   credit.href = meta.objectURL;
   credit.rel = 'noopener noreferrer';
   credit.target = '_blank';
-  const tourNav = element('nav', 'tour-nav folio-controls');
-  tourNav.setAttribute('aria-label', 'Guided tour');
-  tourNav.hidden = true;
-  const previous = button('Previous');
-  const next = button('Next');
-  const stop = button('Stop tour');
-  const order = element('span', 'tour-order');
-  tourNav.append(previous, order, next, stop);
   const modelStatus = element('small', 'model-status');
   const uploadNote = element('aside', 'upload-note folio-paper');
   const back = button('Back to Washington Crossing the Delaware');
@@ -109,10 +95,10 @@ async function boot() {
   uploadNote.hidden = true;
   const dialog = element('dialog', 'upload-dialog folio-paper');
   dialog.setAttribute('aria-label', uploadLabel);
-  const dismiss = button('×', 'icon-button');
+  const dismiss = button('x', 'icon-button');
   dismiss.setAttribute('aria-label', 'Close upload');
   dialog.append(element('h2', '', uploadLabel), dismiss);
-  stage.append(titleScreen, topbar, card, panel, credit, tourNav, uploadNote, modelStatus, dialog);
+  stage.append(titleScreen, topbar, panel, credit, uploadNote, modelStatus, dialog);
 
   const original = {
     imageUrl: meta.originalURL ? '/paintings/11417-hd.jpg' : '/paintings/11417.jpg',
@@ -127,44 +113,13 @@ async function boot() {
     onFrame: () => { if (curated) markers?.update(); },
   });
   let reality = false;
-  let tourIndex = -1;
-  let timer;
-  let selected;
-
-  function stopTour() {
-    clearTimeout(timer);
-    tourIndex = -1;
-    tourNav.hidden = true;
-  }
-
   function closeStory() {
-    stopTour();
-    card.hidden = true;
-    markers.highlight('');
-    diorama.resetFocus();
-    diorama.setPanel(null);
+    chapters.close();
+    if (curated && !reality) tourButton.focus({ preventScroll: true });
   }
-
-  function showStory(spot) {
-    selected = spot.id;
-    diorama.focus(spot.x, spot.y);
-    markers.highlight(spot.id);
-    const close = button('×', 'icon-button');
-    close.setAttribute('aria-label', 'Close story');
-    close.onclick = closeStory;
-    card.replaceChildren(close, renderStoryCard(spot));
-    card.hidden = false;
-    diorama.setPanel(card);
-    card.scrollTop = 0;
-  }
-
-  function visit(index) {
-    clearTimeout(timer);
-    tourIndex = (index + spots.length) % spots.length;
-    showStory(spots[tourIndex]);
-    order.textContent = toRoman(tourIndex + 1) + ' / ' + toRoman(spots.length);
-    tourNav.hidden = false;
-    timer = setTimeout(() => visit(tourIndex + 1), 5000);
+  function startStory() {
+    if (!stage.classList.contains('is-entered')) enter();
+    chapters.visit(0);
   }
 
   const notes = new Map();
@@ -175,8 +130,7 @@ async function boot() {
 
   function selectSpot(spot) {
     if (!reality) {
-      stopTour();
-      showStory(spot);
+      chapters.visit(spots.indexOf(spot));
       return;
     }
     const match = differences.find(diff => diff.hotspot_id === spot.id);
@@ -187,6 +141,7 @@ async function boot() {
   }
 
   markers = mountHotspots({ container: stage, hotspots: spots, diorama, onSelect: selectSpot });
+  const chapters = createChapters({ stage, spots, diorama, differences, markers, onClose: closeStory });
   const index = element('nav', 'detail-index');
   index.setAttribute('aria-label', 'Painting details');
   for (const spot of spots) {
@@ -204,6 +159,7 @@ async function boot() {
   }
   for (const difference of differences) {
     const note = renderDifferenceCard(difference);
+    for (const fact of note.querySelectorAll('p, blockquote, a')) fact.dataset.source = '11417-history.json#' + difference.id;
     note.dataset.differenceId = difference.id;
     note.addEventListener('pointerenter', () => highlightDifference(difference));
     note.addEventListener('focusin', () => highlightDifference(difference));
@@ -219,8 +175,7 @@ async function boot() {
   }
 
   function setReality(value) {
-    const fromStory = !card.hidden && differences.find(diff => diff.hotspot_id === selected);
-    closeStory();
+    chapters.close();
     reality = value;
     document.documentElement.dataset.mode = value ? 'reality' : 'painting';
     diorama.setReality(value);
@@ -233,8 +188,8 @@ async function boot() {
     const active = value ? differences.map(diff => diff.hotspot_id) : null;
     markers.setEnabled(curated ? active : []);
     if (curated && value && differences.length) {
-      highlightDifference(fromStory || differences[0]);
-      panel.scrollTop = fromStory ? notes.get(fromStory.id).offsetTop : 0;
+      highlightDifference(differences[0]);
+      panel.scrollTop = 0;
     }
   }
 
@@ -258,7 +213,6 @@ async function boot() {
   }
   function openUpload() {
     if (dialog.open) return;
-    stopTour();
     dialog.showModal();
   }
   function modelReady({ device, dtype }) {
@@ -287,10 +241,7 @@ async function boot() {
       }
     },
   });
-  tourButton.onclick = () => visit(0);
-  previous.onclick = () => visit(tourIndex - 1);
-  next.onclick = () => visit(tourIndex + 1);
-  stop.onclick = closeStory;
+  tourButton.onclick = startStory;
   realityButton.onclick = () => setReality(!reality);
   window.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || dialog.open) return;
@@ -299,7 +250,7 @@ async function boot() {
   });
   loading.remove();
   function preload() {
-    modelStatus.textContent = 'Preparing depth model…';
+    modelStatus.textContent = 'Preparing depth model.';
     prepareDepth().then(modelReady).catch(() => {
       modelStatus.textContent = 'Depth model unavailable';
     });
