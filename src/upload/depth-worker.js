@@ -1,0 +1,56 @@
+/** Worker protocol: receive { pixels: ImageData }; emit { phase, percent? },
+ * then { depth: ImageData, device } (white is near) or { error }. One job at a time. */
+import { pipeline, env, RawImage } from '@huggingface/transformers';
+
+env.allowLocalModels = false;
+env.backends.onnx.wasm.numThreads = 1;
+let model;
+let device;
+
+async function prepare(nextDevice) {
+  self.postMessage({ phase: 'preparing' });
+  const result = await pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', {
+    device: nextDevice, dtype: nextDevice === 'webgpu' ? 'fp32' : 'q8',
+    progress_callback(event) {
+      if (event.status === 'progress' && event.file.endsWith('.onnx')) {
+        self.postMessage({ phase: 'preparing', percent: event.progress, bytes: event.total });
+      }
+    }
+  });
+  device = nextDevice;
+  return result;
+}
+
+self.onmessage = async ({ data: { pixels } }) => {
+  try {
+    if (!model) {
+      const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+      if (adapter) {
+        try { model = await prepare('webgpu'); } catch { /* Retry with CPU kernels. */ }
+      }
+      model ??= await prepare('wasm');
+    }
+    const image = new RawImage(pixels.data, pixels.width, pixels.height, 4).rgb();
+    self.postMessage({ phase: 'estimating' });
+    let result;
+    try { result = await model(image); }
+    catch (error) {
+      if (device !== 'webgpu') throw error;
+      await model.dispose();
+      model = null;
+      model = await prepare('wasm');
+      self.postMessage({ phase: 'estimating' });
+      result = await model(image);
+    }
+    const { depth } = result;
+    const rgba = new ImageData(depth.width, depth.height);
+    for (let i = 0; i < depth.width * depth.height; i++) {
+      const d = depth.data[i * depth.channels];
+      rgba.data[i*4] = rgba.data[i*4+1] = rgba.data[i*4+2] = d;
+      rgba.data[i*4+3] = 255;
+    }
+    self.postMessage({ depth: rgba, device }, [rgba.data.buffer]);
+  } catch (error) {
+    self.postMessage({ error: error.message || String(error) });
+  }
+};
