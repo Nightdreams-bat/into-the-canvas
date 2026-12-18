@@ -19,6 +19,12 @@ async function prepare(nextDevice) {
       }
     }
   });
+  // WebKit can expose a worker without OffscreenCanvas. The main thread
+  // already supplies patch-aligned ImageData, including on the first upload.
+  if (typeof self.OffscreenCanvas !== 'function') {
+    const processor = result.processor.image_processor ?? result.processor;
+    processor.do_resize = false;
+  }
   device = nextDevice;
   return result;
 }

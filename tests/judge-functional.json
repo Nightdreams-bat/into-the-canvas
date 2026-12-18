@@ -1,0 +1,152 @@
+{
+  "checked_at": "2026-12-18T17:26:17.119Z",
+  "checks": [
+    {
+      "name": "Intro begins with Washington",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Canvas variance",
+      "pass": true,
+      "detail": "2806.85"
+    },
+    {
+      "name": "Parallax",
+      "pass": true,
+      "detail": "Mean absolute pixel change 8.04"
+    },
+    {
+      "name": "Axe contrast reality",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Source links match verified claims",
+      "pass": true,
+      "detail": "8 rendered, 8 verified"
+    },
+    {
+      "name": "Look around via Reality",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Lighting and restoration",
+      "pass": true,
+      "detail": "103.22 → 43.95 → 103.22 (57.42% darker, 0.00% drift)"
+    },
+    {
+      "name": "Both screenshots saved with the frame clear of the panel",
+      "pass": true,
+      "detail": "36.6 px clearance"
+    },
+    {
+      "name": "Axe contrast gallery",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Spotlight washington",
+      "pass": true,
+      "detail": "3.98×"
+    },
+    {
+      "name": "Axe contrast chapter 1440",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Spotlight bearer",
+      "pass": true,
+      "detail": "4.66×"
+    },
+    {
+      "name": "Spotlight flag",
+      "pass": true,
+      "detail": "4.73×"
+    },
+    {
+      "name": "Spotlight rower",
+      "pass": true,
+      "detail": "3.69×"
+    },
+    {
+      "name": "Spotlight ice",
+      "pass": true,
+      "detail": "4.60×"
+    },
+    {
+      "name": "Spotlight boats",
+      "pass": true,
+      "detail": "4.05×"
+    },
+    {
+      "name": "Spotlight shore",
+      "pass": true,
+      "detail": "8.27×"
+    },
+    {
+      "name": "Spotlight sky",
+      "pass": true,
+      "detail": "8.33×"
+    },
+    {
+      "name": "Chapter type 1440",
+      "pass": true,
+      "detail": "title 72px, body 26.928px, smallest UI 16px"
+    },
+    {
+      "name": "Line boxes 1440",
+      "pass": true,
+      "detail": "3 max, problem steps "
+    },
+    {
+      "name": "Verified fact references 1440",
+      "pass": true,
+      "detail": "24 steps"
+    },
+    {
+      "name": "Look around via Chapter VIII",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Axe contrast chapter 390",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Chapter type 390",
+      "pass": true,
+      "detail": "title 42.9px, body 21.06px, smallest UI 15px"
+    },
+    {
+      "name": "Line boxes 390",
+      "pass": true,
+      "detail": "3 max, problem steps "
+    },
+    {
+      "name": "Verified fact references 390",
+      "pass": true,
+      "detail": "24 steps"
+    },
+    {
+      "name": "Paste switches to a local 3D portrait within 5 seconds",
+      "pass": true,
+      "detail": "webgpu fp16 2109 ms"
+    },
+    {
+      "name": "Page ran without console errors",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "upload": {
+    "device": "webgpu",
+    "dtype": "fp16",
+    "ms": 2109
+  },
+  "kept": 5,
+  "dropped": 0
+}

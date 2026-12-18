@@ -70,9 +70,10 @@ export function estimateDepth(bitmap, { onProgress } = {}) {
   const start = performance.now();
   const scale = 518 / Math.max(bitmap.width, bitmap.height);
   const small = document.createElement('canvas');
-  // The DPT processor rounds each dimension to a multiple of its 14-pixel patch.
-  small.width = Math.max(14, Math.round(bitmap.width * scale));
-  small.height = Math.max(14, Math.round(bitmap.height * scale));
+  // Align to DPT's 14px patches here so no canvas resize is needed in the worker.
+  const patchSize = length => 14 * Math.max(1, Math.round(length * scale / 14));
+  small.width = patchSize(bitmap.width);
+  small.height = patchSize(bitmap.height);
   const ctx = small.getContext('2d');
   ctx.drawImage(bitmap, 0, 0, small.width, small.height);
   const pixels = ctx.getImageData(0, 0, small.width, small.height);

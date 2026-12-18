@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 
 const checks = [];
 const errors = [];
+const functional = process.argv.includes('--functional');
 function check(name, pass, detail = '') {
   checks.push({ name, pass, detail });
   console.log((pass ? 'PASS ' : 'FAIL ') + name, detail);
@@ -20,11 +21,9 @@ try {
     await server.listen();
     baseURL = server.resolvedUrls.local[0];
   }
-  try {
-    browser = await chromium.launch();
-  } catch {
-    browser = await chromium.launch({ channel: 'chrome' });
-  }
+  // Match the demo recorder. Headless shell can force CPU rendering even
+  // when the installed Chrome supports WebGPU.
+  browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
@@ -139,19 +138,22 @@ try {
     [day, night, restored].map(frame => frame.mean.toFixed(2)).join(' → ') +
     ' (' + (drop * 100).toFixed(2) + '% darker, ' + (drift * 100).toFixed(2) + '% drift)');
 
-  const intervals = await page.evaluate(() => new Promise(resolve => {
-    const times = [];
-    function tick(now) {
-      times.push(now);
-      if (now - times[0] >= 3000) resolve(times);
-      else requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }));
-  const deltas = intervals.slice(1).map((t, i) => t - intervals[i]).sort((a, b) => a - b);
-  const middle = Math.floor(deltas.length / 2);
-  const median = (deltas[middle] + deltas[Math.floor((deltas.length - 1) / 2)]) / 2;
-  check('Median frame time at 1280x720', median <= 20, median.toFixed(2) + ' ms over ' + deltas.length + ' frames');
+  let median;
+  if (!functional) {
+    const intervals = await page.evaluate(() => new Promise(resolve => {
+      const times = [];
+      function tick(now) {
+        times.push(now);
+        if (now - times[0] >= 3000) resolve(times);
+        else requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }));
+    const deltas = intervals.slice(1).map((t, i) => t - intervals[i]).sort((a, b) => a - b);
+    const middle = Math.floor(deltas.length / 2);
+    median = (deltas[middle] + deltas[Math.floor((deltas.length - 1) / 2)]) / 2;
+    check('Median frame time at 1280x720', median <= 20, median.toFixed(2) + ' ms over ' + deltas.length + ' frames');
+  }
   check('Both screenshots saved with the frame clear of the panel',
     dayShot.length > 0 && nightShot.length > 0 && !dayShot.equals(nightShot) && gap >= 24,
     gap.toFixed(1) + ' px clearance');
@@ -308,7 +310,7 @@ try {
   check('Page ran without console errors', errors.length === 0, errors.join(' | '));
   const result = { checked_at: new Date().toISOString(), checks, frame_time_ms: median,
     upload: { ...upload, ms: uploadMs }, kept: report.kept, dropped: report.dropped };
-  await writeFile('tests/judge-results.json', JSON.stringify(result, null, 2) + '\n');
+  await writeFile(functional ? 'tests/judge-functional.json' : 'tests/judge-results.json', JSON.stringify(result, null, 2) + '\n');
   if (checks.some(c => !c.pass)) process.exitCode = 1;
 } finally {
   await browser?.close();
