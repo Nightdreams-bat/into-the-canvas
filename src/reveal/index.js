@@ -71,7 +71,7 @@ function cover(scale, source, aspect, flip = false) {
  * precedence over origin. Each image fills the viewport using a centered cover crop.
  * play() queues while loading. Await ready for worker timings or to catch load errors.
  * setProgress() seeks over the entire timeline and pauses playback.
- * options: stoneToLife, pushIn (true or zoom increment), slope,
+ * options: stoneToLife, pushIn (true or zoom increment), slope, edgeColor,
  * portrait: { depth: canvas or image, heart: normalized top-left point } aligns
  * a statue with the battle origin. onProgress(t), debugMask.
  */
@@ -141,6 +141,7 @@ export function createWorldReveal({ THREE, renderer, from, to, depth, origin, se
       uFrom: inputs[0], uTo: inputs[1], uDist: dist, uNoise: noise,
       uFromScale: new THREE.Vector2(), uToScale: new THREE.Vector2(), uFieldScale: new THREE.Vector2(),
       uBounds: new THREE.Vector2(field.top, field.bottom),
+      uEdgeColor: new THREE.Color(options.edgeColor ?? 0xffb34f),
       uPush: reduced ? 0 : options.pushIn === true ? .045 : Number(options.pushIn || 0),
       uReduced: reduced, uAspect: 1, uProgress: 0, uLife: -1, uDebug: !!options.debugMask,
     };
