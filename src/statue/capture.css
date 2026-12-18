@@ -1,0 +1,44 @@
+.statue-capture {
+  --ink: #171913;
+  --gold: #e6c386;
+  width: min(100%, 560px);
+  margin: auto;
+  color: #fff3dc;
+  text-align: center;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+.statue-capture [hidden] { display: none; }
+.statue-capture .sc-view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(245px, 42svh, 390px);
+  overflow: hidden;
+  border: 1px solid #e6c38655;
+  background: radial-gradient(ellipse at center, #303329, #131712);
+}
+.statue-capture .sc-view::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  border: 2px solid var(--gold);
+  mask: linear-gradient(black,black) 0 0 / 24px 24px no-repeat,
+        linear-gradient(black,black) 100% 0 / 24px 24px no-repeat,
+        linear-gradient(black,black) 0 100% / 24px 24px no-repeat,
+        linear-gradient(black,black) 100% 100% / 24px 24px no-repeat;
+}
+.statue-capture video { position:absolute; width:100%; height:100%; object-fit:contain; background:#090a09; }
+.statue-capture svg { width:46px; color:var(--gold); }
+.statue-capture h2 { font: 400 clamp(30px,5vw,43px)/1.2 Georgia,serif; margin:10px 0; color:inherit; }
+.statue-capture p { margin:0; color:#e4dece; }
+.statue-capture .sc-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin:24px auto 16px; }
+.statue-capture button {
+  background:#161912; border:1px solid var(--gold); border-radius:4px; padding:12px 20px;
+  color:var(--gold); cursor:pointer; font:600 15px/1.5 system-ui,sans-serif;
+}
+.statue-capture button:hover { filter:brightness(1.15); }
+.statue-capture button:focus-visible { outline:2px solid white; outline-offset:4px; }
+.statue-capture .sc-open, .statue-capture .sc-shutter { background:var(--gold); color:var(--ink); }
+.statue-capture .sc-shutter { width:52px; height:52px; border-radius:50%; box-shadow:inset 0 0 0 4px var(--ink); }
+.statue-capture [role=status] { font-size:14px; color:#cec8b9; }
