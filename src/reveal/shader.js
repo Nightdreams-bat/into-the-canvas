@@ -9,7 +9,6 @@ export const vertexShader = /* glsl */ `
 export const fragmentShader = /* glsl */ `
   varying vec2 vUv;
   uniform sampler2D uFrom, uTo, uDist, uNoise;
-  uniform vec3 uEdgeColor;
   uniform vec2 uFromScale, uToScale, uFieldScale, uBounds;
   uniform float uProgress, uLife, uAspect, uPush;
   uniform bool uReduced, uDebug;
@@ -38,14 +37,14 @@ export const fragmentShader = /* glsl */ `
     return f * 2. - 1.;
   }
 
-  // Use the photograph's depth for the cutout, keeping the terrain distance
-  // field independent so its advancing front follows the painted landscape.
-  vec3 awaken(vec2 xy, vec3 world) {
-    float move = smoothstep(.16, .55, uTime);
+  // Keep the photographed bronze separate from the distance field. The
+  // camera pushes in as the patina thins and the rider comes into focus.
+  vec3 awaken(vec2 xy, vec2 uv, vec3 world) {
+    float move = smoothstep(.07, .46, uTime);
     float fit = min(.96, 1.08*uAspect/uPhotoAspect);
     vec2 anchor = mix(vec2(.5, .5 + (uHeart.y - .5) * fit), uOrigin, move);
     float breath = sin(8. * uTime);
-    float size = mix(fit, .68, move);
+    float size = mix(fit, 1.42, move);
     vec2 q = (xy-anchor) * vec2(uAspect, 1.) / size;
     vec2 coord = q / vec2(uPhotoAspect, 1.) + uHeart;
     float depth = texture2D(uRelief, vec2(coord.x, 1.-coord.y)).r;
@@ -54,30 +53,28 @@ export const fragmentShader = /* glsl */ `
     coord = q / vec2(uPhotoAspect, 1.) + uHeart;
     vec2 src = vec2(coord.x, 1.-coord.y);
     vec2 edge = min(src, 1.-src);
-    float figure = smoothstep(.19,.42,texture2D(uRelief, src).r)
-      * smoothstep(0.,.04,min(edge.x,edge.y)) * smoothstep(0.,.13,src.y);
+    float figure = smoothstep(.32,.54,texture2D(uRelief, src).r)
+      * smoothstep(0.,.07,min(edge.x,edge.y)) * smoothstep(0.,.17,src.y);
     vec3 photo = texture2D(uFrom, src).rgb;
     float light = dot(photo, vec3(.213,.715,.072));
     vec2 grain = fbm(q * vec2(.15,.31));
-    float dist = length(q) + grain.x*.097;
-    float wave = smoothstep(.025,.485,uTime)*1.06 - .12 - dist;
-    float hot = smoothstep(-.032,.04,wave);
-    float rim = exp(-abs(wave)*56.);
-    float cracks = exp(-abs(grain.y)*41.) * exp(-abs(wave)*6.) * smoothstep(.02,.12,uTime);
-    vec3 stone = vec3(.78,.89,1.) * (light*1.35+.026);
-    // Glaze the highlights with ochre over deep umber shadows.
-    float value = pow(light,.65) * (1. + grain.y*.28);
-    vec3 oil = vec3(.07,.016,.005) + value * vec3(1.48,.67,.24)
-      + smoothstep(.42,.91,value)*vec3(.50,.63,.64);
-    float coat = 1.-smoothstep(.06,.17,length(q*vec2(1.25, .75)+grain*.022));
-    oil = mix(oil,vec3(.008,.015,.04)+vec3(.47,.79,1.14)*value,coat);
-    vec3 statue = mix(stone,oil,hot) + uEdgeColor*(rim*1.35 + cracks*1.25);
-    float mist = dot(world,vec3(.21,.72,.07));
-    vec3 air = mix(vec3(.58,.73,.96),vec3(1.,.51,.19),smoothstep(-.26,.24,wave));
-    vec3 backdrop = air * (.008 + mist*.085 + .12*exp(-dot(q,q)*4.));
-    vec3 portrait = mix(backdrop,statue,figure*(1.-smoothstep(.415,.62,uTime)));
-    float melt = smoothstep(.36,.55,uTime) * (1.-smoothstep(.04,.31,length(q)));
-    return mix(portrait,world,melt);
+    float dist = length(q) + grain.x*.14;
+    float warm = smoothstep(-.17,.23, smoothstep(.02,.47,uTime)*.98 - .17 - dist);
+    float patina = smoothstep(.0,.045,abs(grain.y));
+    vec3 cold = vec3(.64,.83,.88) * (light*1.1 + .014);
+    vec3 bronze = vec3(1.18,.79,.48) * pow(light,.78) + vec3(.016,.009,.006);
+    vec3 statue = mix(cold,bronze,warm) * mix(.83,1.,patina);
+    // Rack focus from the statue to the distant scene. The blurred plate
+    // supplies ambient colour without introducing a second sharp face.
+    float blur = 6.5 * (1.-smoothstep(.26,.65,uTime));
+    float mist = dot(textureLod(uTo,uv,blur).rgb,vec3(.21,.72,.07));
+    vec3 air = mix(vec3(.59,.77,.96),vec3(.95,.83,.71),smoothstep(.06,.51,uTime));
+    vec3 backdrop = air * (.006 + mist*.26 + .05*exp(-dot(q,q)*4.));
+    vec3 portrait = mix(backdrop,statue,figure*(1.-smoothstep(.31,.52,uTime)));
+    // Let the face resolve together, ahead of the rest of the landscape.
+    float melt = smoothstep(.23,.49,uTime) * (1.-smoothstep(.055,.34,length(q)));
+    float exposure = exp(-pow(abs(uTime-.34)*13.,2.));
+    return mix(portrait,world,melt)*(1.+exposure*.31);
   }
 
   void main() {
@@ -98,7 +95,7 @@ export const fragmentShader = /* glsl */ `
       vec2 map = vec2(screen.x, -screen.y) * uFieldScale + .5;
       if (uPortrait) {
         map = vec2(uv.x,1.-uv.y);
-        old = awaken(xy,paint);
+        old = awaken(xy,uv,paint);
       }
       vec3 field = texture2D(uDist, map).rgb;
       float d = dot(field.rg, vec2(256., 1.) / 257.);
@@ -112,28 +109,20 @@ export const fragmentShader = /* glsl */ `
         old = mix(old, mix(marble, paint, lift), field.b);
       }
 
-      // Rotate between a pair of warped fields. Noise speed is bounded so
-      // the front always advances, including while seeking between frames.
-      float offset = 0.;
-      vec2 flow = vec2(0.);
-      if (abs(t - d) < .16) {
-        vec2 warp = fbm(p * .032);
-        flow = fbm(p * .087 + .018 * warp);
-        float phase = t * 9.;
-        offset = .034 * dot(flow, vec2(cos(phase), sin(phase))) + .022 * warp.x;
+      // Broad photographic dissolve, adapted from the film camera. Depth
+      // controls exposure timing only. The matte never adds edge light.
+      float feather = .08 + .115*smoothstep(.04,.38,t);
+      float phase = t + feather*(smoothstep(.75,1.,t) - 1. + smoothstep(0.,.06,t));
+      float mask = smoothstep(d-feather,d+feather,phase);
+      color = mix(old,paint,mask);
+      if (uPortrait && uTime < .84) {
+        vec2 drift = vec2(.09,.024)*uTime;
+        vec2 vapor = fbm(p*vec2(.032,.077)-drift);
+        float smoke = smoothstep(.04,.84,vapor.x+.28*vapor.y+.18*p.y);
+        float density = .21*smoothstep(.06,.34,uTime)*(1.-smoothstep(.37,.84,uTime));
+        float clear = smoothstep(.07,.32,length((xy-uOrigin)*vec2(uAspect,1.)));
+        color = mix(color,vec3(.63,.59,.53),density*smoke*clear);
       }
-      float taper = min(1., min(d * 10., (1. - d) * 10.));
-      float arrival = d * .976 + taper * offset;
-      float delta = arrival - t;
-      float mask = 1. - smoothstep(t - .024, t, arrival);
-      float rim = abs(delta + .012);
-      float fade = smoothstep(0., .025, min(t, 1. - t));
-      float halo = exp(-rim * 75.) * fade;
-      float line = (1. - smoothstep(.001, .0045, rim)) * fade;
-      if (halo > .002) paint = texture2D(uTo, uv + flow * .012 * halo).rgb;
-      float bleed = .32 * (1. - smoothstep(0., .045, delta)) * fade;
-      color = mix(old, paint, mix(bleed, 1., mask));
-      color += uEdgeColor * (.86 * line + .28 * halo);
       if (uDebug) color = vec3(mask);
     }
     if (uPortrait && (any(lessThan(uv,vec2(0.))) || any(greaterThan(uv,vec2(1.))))) {

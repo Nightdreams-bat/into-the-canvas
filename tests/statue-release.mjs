@@ -15,9 +15,55 @@ try {
   const errors = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(server.resolvedUrls.local[0]);
-  await page.locator('.intro-statue').click();
-  if (shots) await page.screenshot({path:join(shots,'samples.png')});
+  const url = server.resolvedUrls.local[0];
+  const shot = async name => {
+    if (!shots) return;
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({path:join(shots,name + '.png')});
+  };
+  await page.goto(url);
+  await page.mouse.move(640,360);
+  const door = id => page.locator('.entrance a[href="#' + id + '"]');
+  await door('painting').waitFor();
+  await page.waitForTimeout(950);
+  await shot('start');
+  await door('painting').press('Enter');
+  await page.locator('.intro-ready').waitFor();
+  await page.locator('.intro-gallery').click();
+  await door('statue').waitFor();
+  await door('statue').press('Enter');
+  await page.locator('.samples').waitFor();
+  await page.locator('.leave').click();
+  await door('painting').waitFor();
+  await page.goto(url + '#painting');
+  await page.reload();
+  await page.locator('.intro-ready').waitFor();
+  assert.ok(!await door('painting').isVisible());
+  const phone = await browser.newPage({ viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce' });
+  phone.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  phone.on('pageerror', e => errors.push(e.message));
+  await phone.goto(url);
+  await phone.locator('.metal').waitFor();
+  await phone.evaluate(() => document.fonts.ready);
+  if (shots) await phone.screenshot({path:join(shots,'start-phone.png')});
+  await phone.locator('.metal').tap();
+  await phone.locator('.samples').waitFor();
+  await phone.evaluate(() => Promise.all(Array.from(document.querySelectorAll('.selection img'), img => img.decode())));
+  if (shots) await phone.screenshot({path:join(shots,'landing-phone.png')});
+  await phone.locator('.samples button').first().tap();
+  await phone.locator('.battle .chapter h2').waitFor();
+  if (shots) await phone.screenshot({path:join(shots,'chapter-phone.png')});
+  await phone.close();
+  await page.goto(url + '#statue');
+  await page.reload();
+  await page.locator('.samples').waitFor();
+  assert.ok(!await door('statue').isVisible());
+  await shot('landing');
+  await page.locator('.credits').click();
+  await page.locator('.attribution a').first().waitFor();
+  await shot('credits');
+  await page.keyboard.press('Escape');
+  console.log('Start choice, keyboard, touch, reduced motion and both deep links passed');
   for (const [i,id] of ['washington','napoleon','joan-of-arc','prince-eugene'].entries()) {
     await page.evaluate(async ({ id, shots, first }) => {
       const base = '/leaders/' + id + '/';
@@ -52,7 +98,7 @@ try {
           const delta = actual.reduce((sum,c,j) => sum + Math.abs(c-target[j]), 0);
           window.handoff = { x, y, t, meanError:delta/(3*size*size) };
         }
-        if (shots) for (const percent of first ? [0,30,55,60,100] : [55]) {
+        if (shots) for (const percent of first ? [0,30,55,60,80,100] : [55]) {
           if (t*100 >= percent && !frames[percent]) frames[percent] = canvas.toDataURL();
         }
         if (t === 1) observer.disconnect();
@@ -60,6 +106,11 @@ try {
       observer.observe(document.querySelector('.battle'), { subtree:true, attributes:true, attributeFilter:['data-progress'] });
     }, { id, shots:!!shots, first:!i });
     await page.locator('.samples button').nth(i).click();
+    if (!i && shots) {
+      await page.locator('.identified').waitFor();
+      await page.waitForTimeout(900);
+      await shot('recognition');
+    }
     const canvas = page.locator('.battle canvas');
     await canvas.waitFor();
     assert.equal(await canvas.getAttribute('data-leader'), id);
@@ -85,12 +136,16 @@ try {
       assert.match(await page.locator('.battle .chapter-prose a').first().getAttribute('href'), /^https?:/);
     }
     assert.equal(await page.locator('.battle h2').innerText(), 'Legacy');
+    if (!i && shots) {
+      await page.waitForTimeout(1450);
+      await shot('legacy');
+    }
     await page.locator('.battle .whole').click();
     await page.locator('.battle .resume').click();
     await page.locator('.again').click();
   }
   await page.locator('.leave').click();
-  await page.locator('.intro-statue').waitFor();
+  await door('statue').waitFor();
   assert.deepEqual(errors, []);
   console.log('No console or page errors');
 } finally {

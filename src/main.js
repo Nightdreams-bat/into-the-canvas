@@ -12,7 +12,7 @@ import { createUploadFlow } from './upload/index.js';
 import { prepareDepth } from './upload/estimate-depth.js';
 import './theme/renaissance.css';
 import './ui.css';
-import { openStatues } from './statue/gallery.js';
+import { mountEntrance } from './entrance.js';
 
 function button(label, className = '') {
   const node = element('button', 'button ' + className, label);
@@ -106,7 +106,7 @@ async function boot() {
     canvas,
     createGiltFrame,
     ...original,
-    galleryVisible: () => stage.classList.contains('is-entered') && !stage.classList.contains('is-looking'),
+    galleryVisible: () => !stage.parentElement.hidden && stage.classList.contains('is-entered') && !stage.classList.contains('is-looking'),
     onFrame: ({ renderer, camera, reality }) => {
       if (curated && !looking) markers?.update();
       galleryCamera = camera;
@@ -274,13 +274,19 @@ async function boot() {
   tourButton.onclick = startStory;
   realityButton.onclick = () => setReality(!reality);
   window.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    if (stage.parentElement.hidden || event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     if (reality) setReality(false);
     else closeStory();
   });
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#painting') return;
+    if (looking) panorama.exit();
+    dialog.close();
+  });
   const intro = createIntro({
     container: stage, painting: original.imageUrl, depth: original.depthUrl,
-    onBegin: startStory, onUpload: openUpload, onLookAround: lookAround, onStatue: openStatues,
+    onBegin: startStory, onUpload: openUpload, onLookAround: lookAround,
+    onGallery: () => { location.hash = ''; },
   });
   loading.remove();
   function preload() {
@@ -293,7 +299,7 @@ async function boot() {
   else setTimeout(preload, 100);
 }
 
-boot().catch(error => {
+mountEntrance(() => boot().catch(error => {
   document.querySelector('.loading').textContent = 'The painting could not be loaded. Please reload to try again.';
   console.error(error);
-});
+}));

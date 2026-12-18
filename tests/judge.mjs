@@ -85,6 +85,7 @@ try {
 
   await mkdir('tests/shots', { recursive: true });
   await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
+  await page.locator('.entrance a[href="#painting"]').click();
   await page.locator('.intro-ready').waitFor();
   await page.locator('.intro-upload').click();
   await page.getByRole('button', { name: 'Close upload' }).click();

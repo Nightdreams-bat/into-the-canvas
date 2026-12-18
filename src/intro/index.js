@@ -18,7 +18,7 @@ async function image(source) {
 
 export function createIntro({
   container, painting = '/paintings/11417.jpg', depth = '/paintings/11417-depth.png',
-  onBegin, onUpload, onLookAround, onStatue
+  onBegin, onUpload, onLookAround, onGallery
 }) {
   const root = document.createElement('section');
   root.className = 'intro';
@@ -33,7 +33,7 @@ export function createIntro({
         <path d="M1 24h40M6 28h30M13 32h16M11 24a10 10 0 0 1 20 0"/>
         ${Array.from({length: 13}, (_, i) => '<path transform="rotate(' + (i*13-78) + ' 21 24)" d="M21 11V' + (i%2 ? 3 : 7) + '"/>').join('')}
       </svg>Into the Canvas</h1>
-      <button type="button" class="intro-statue">Bring a statue to life</button>
+      <button type="button" class="intro-gallery">Gallery</button>
       <button type="button" class="intro-upload">Bring your own painting</button>
       <button type="button" class="intro-look">Look around</button>
       <button type="button" class="intro-sound" aria-pressed="false">
@@ -56,6 +56,7 @@ export function createIntro({
   function destroy() {
     if (destroyed) return;
     destroyed = true;
+    window.removeEventListener('hashchange', pause);
     observer?.disconnect();
     stopSound?.();
     root.remove();
@@ -66,13 +67,17 @@ export function createIntro({
       (0.5 - event.clientY / innerHeight)*18 + 'px)';
   };
   find('upload').disabled = !onUpload;
-  find('statue').hidden = !onStatue;
-  find('statue').onclick = onStatue;
+  find('gallery').hidden = !onGallery;
+  find('gallery').onclick = onGallery;
   find('upload').onclick = () => onUpload?.();
   const look = find('look');
   if (onLookAround) look.onclick = () => onLookAround();
   else look.hidden = true;
   const sound = find('sound');
+  function pause() {
+    if (location.hash !== '#painting' && stopSound) sound.click();
+  }
+  window.addEventListener('hashchange', pause);
   sound.onclick = () => {
     if (stopSound) {
       stopSound();
