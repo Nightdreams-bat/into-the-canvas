@@ -28,5 +28,18 @@ const metadata = {
   objectURL: item.objectURL,
   imageURL: imageUrl
 };
+// The Met's web-large JPEG is 599 pixels wide. Use the same photograph at its
+// original resolution for the full-screen texture when available.
+if (id === '11417') {
+  const original = imageUrl.replace('/web-large/', '/original/');
+  try {
+    const highRes = await fetch(original, { signal: AbortSignal.timeout(15000) });
+    if (!highRes.ok) throw new Error(`HTTP ${highRes.status}`);
+    await writeFile(path.join(dir, `${id}-hd.jpg`), Buffer.from(await highRes.arrayBuffer()));
+    metadata.originalURL = original;
+  } catch (error) {
+    console.warn(`Using the web-large texture: ${error.message}`);
+  }
+}
 await writeFile(path.join(dir, `${id}.json`), `${JSON.stringify(metadata, null, 2)}\n`);
 console.log(`Fetched ${metadata.title} (${id})`);

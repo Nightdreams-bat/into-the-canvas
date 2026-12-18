@@ -51,7 +51,7 @@ async function boot() {
     json(`${ROOT}paintings/11417.json`), json(`${ROOT}data/11417-scene.json`),
     json(`${ROOT}data/11417-history.json`), json(`${ROOT}data/11417-sources-report.json`),
   ]);
-  const imageUrl = `${ROOT}paintings/11417.jpg`;
+  const imageUrl = `${ROOT}paintings/11417${meta?.originalURL ? '-hd' : ''}.jpg`;
   const depthUrl = `${ROOT}paintings/11417-depth.png`;
   const title = meta?.title || 'Washington Crossing the Delaware';
   const credit = meta?.creditLine || 'The Metropolitan Museum of Art · Open Access';

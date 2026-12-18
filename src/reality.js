@@ -14,9 +14,9 @@ export function createReality({ scene, material, reducedMotion = false }) {
     const positions = new Float32Array(count * 3);
     const velocities = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 8;
-      positions[i * 3 + 1] = Math.random() * 5 - 2.5;
-      positions[i * 3 + 2] = 0.45 + Math.random() * 0.2;
+      positions[i * 3] = Math.random();
+      positions[i * 3 + 1] = Math.random();
+      positions[i * 3 + 2] = Math.random();
       velocities[i] = 0.35 + Math.random() * 0.65;
     }
     const geometry = new THREE.BufferGeometry();
@@ -25,13 +25,31 @@ export function createReality({ scene, material, reducedMotion = false }) {
     const pointsMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: { uReality: { value: 0 } },
-      vertexShader: `attribute float speed; uniform float uReality; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=clamp(2.4*speed*(180.0/-mv.z),1.0,5.0); gl_Position=projectionMatrix*mv; }`,
-      fragmentShader: `uniform float uReality; void main(){ vec2 p=gl_PointCoord-0.5; float a=1.0-smoothstep(0.05,0.5,abs(p.x)*2.0); a*=1.0-smoothstep(0.25,0.5,abs(p.y)*2.0); gl_FragColor=vec4(0.72,0.84,0.94,a*0.68*uReality); }`,
+      uniforms: { uReality: { value: 0 }, uTime: { value: 0 } },
+      vertexShader: `
+        attribute float speed;
+        uniform float uTime;
+        varying float vOpacity;
+        void main() {
+          float drift = 0.16 + 0.025 * sin(uTime * 0.75 + position.z);
+          vec2 offset = speed * vec2(uTime * 0.19 + drift, -uTime * 0.48);
+          vec2 uv = fract(position.xy + offset);
+          gl_Position = vec4((uv - 0.5) * 2.03, -0.5, 1.0);
+          gl_PointSize = 2.0 + 5.0 * speed * speed;
+          vOpacity = 0.12 + 0.42 * position.z;
+        }`,
+      fragmentShader: `
+        uniform float uReality;
+        varying float vOpacity;
+        void main() {
+          vec2 p = gl_PointCoord - 0.5;
+          float streak = length(vec2((p.x - 0.62 * p.y) * 4.0, p.y));
+          float alpha = (1.0 - smoothstep(0.04, 0.49, streak)) * uReality * vOpacity;
+          gl_FragColor = vec4(0.78, 0.86, 0.93, alpha);
+        }`,
     });
     particles = new THREE.Points(geometry, pointsMaterial);
     particles.frustumCulled = false;
-    particles.userData.velocities = velocities;
     scene.add(particles);
   }
 
@@ -51,16 +69,9 @@ export function createReality({ scene, material, reducedMotion = false }) {
     }
     material.uniforms.uReality.value = value;
     if (particles) {
+      particles.visible = value > 0;
       particles.material.uniforms.uReality.value = value;
-      const p = particles.geometry.attributes.position.array;
-      const speeds = particles.userData.velocities;
-      for (let i = 0; i < speeds.length; i++) {
-        const n = i * 3;
-        p[n] -= delta * speeds[i] * 0.65;
-        p[n + 1] -= delta * speeds[i] * 0.2;
-        if (p[n] < -4.2) { p[n] = 4.2; p[n + 1] = Math.random() * 5 - 2.5; }
-      }
-      particles.geometry.attributes.position.needsUpdate = true;
+      particles.material.uniforms.uTime.value += delta;
     }
   }
 
