@@ -37,9 +37,9 @@ function draw(t){
    f=(b-28-index*5)/5
    const [hx,hy]=heads[index]
    const u=out(f*.74)
-   const z=[1.36+.2*u,1.58-.45*u,1.17+.24*u,1.31-.2*u][index]
+   const z=[1.14+.09*u,1.27-.18*u,1.17+.24*u,1.31-.2*u][index]
    const entrance=index===0?0:340*(1-out(f*3.6))
-   let x=hx+(490+95*u+entrance)/z,y=hy+299/z
+   let x=hx+(439+95*u+entrance)/z,y=hy+(index<2?255:299)/z
    if(b>=48){const a=ramp(b,48,54);x=1120+450*a;y=490+35*a}
    x=Math.min(2560-1005/z,Math.max(1010/z,x));y=Math.min(1097-568/z,Math.max(558/z,y))
    plate=camera(index,{x,y,z,truck:(index%2?-1:1)*(u*84-42),t})
@@ -122,7 +122,10 @@ function draw(t){
       text(words.slice(0,cut).join(' '),m,y+139,v?82:78,'i',gold)
       text(words.slice(cut).join(' '),m,y+223,v?83:78,'i',gold)
     })
-    layer(.91,()=>{rect('#0a090bbe',0,0,w,v?116:84);text('Imagined  ·  '+data.battle,m,v?82:58,v?45:41,'Cinzel',cream,'center',w*.94,3)})
+    layer(.96,()=>{
+     rect(grad(c.createLinearGradient(0,0,0,v?195:153),['#08090aea','#08090a00']))
+     text('Imagined  ·  '+data.battle,v?m:w-75,v?82:67,v?45:41,'Cinzel',cream,v?'center':'right',w*.94,3)
+    })
   }else if(b<54){
     rect('#070912ad');shade(h*.29,h)
     const a=out((b-48)/.88),y=v?694:379

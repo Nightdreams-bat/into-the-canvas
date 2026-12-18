@@ -1,9 +1,9 @@
 import * as T from './assets/three.module.js'
 import {computeDistanceField} from './assets/index.js'
 // Eye positions in the four 2560 x 1097 battle plates, in ledger order.
-export const heads=[[856,163],[752,171],[741,166],[668,197]]
+export const heads=[[918,201],[610,181],[648,190],[637,169]]
 const [eyeX,eyeY]=heads[0]
-export const bronzeScale=.81
+export const bronzeScale=1.84
 
 // Register the bronze profile to the painter's eye line. Extend the edges
 // with city lights while the camera pulls away from the face.
@@ -25,7 +25,9 @@ function bronze(city,statue){
   g.addColorStop(.81,'black');g.addColorStop(1,'transparent')
   f.fillStyle=g;f.fillRect(0,0,500,667)
  }
- c.drawImage(face,eyeX-286*bronzeScale,eyeY-145*bronzeScale,500*bronzeScale,667*bronzeScale)
+ c.translate(eyeX,eyeY)
+ c.rotate(.24)
+ c.drawImage(face,-286*bronzeScale,-145*bronzeScale,500*bronzeScale,667*bronzeScale)
  return bg
 }
 export async function makeStatueCamera(worlds,city,statue){
@@ -63,7 +65,7 @@ export async function makeStatueCamera(worlds,city,statue){
    vec2 world=vec2(uv.x,1.-uv.y)*vec2(2560.,1097.);
    float z=texture2D(relief,uv).r;
    // Keep the head rigid across sharp foreground/background depth steps.
-   z=mix(.72,z,smoothstep(103.,225.,distance(world,head)));
+   z=mix(.72,z,smoothstep(185.,365.,distance(world,head)));
    vec2 torso=(world-head-vec2(-20.,112.))/vec2(85.,145.);
    float weight=exp(-dot(torso,torso));
    world+=weight*breath*vec2(1.4*torso.x,-3.3);
@@ -86,6 +88,10 @@ export async function makeStatueCamera(worlds,city,statue){
      float edge=.045+.115*smoothstep(.04,.38,uProgress);
      float phase=uProgress+edge*(smoothstep(.75,1.,uProgress)-1.+smoothstep(0.,.05,uProgress));
      float alpha=smoothstep(d-edge,d+edge,phase);
+     // Keep the entire face in sync as the bronze yields to the live portrait.
+     float eyeDistance=length((vUv-vec2(.358594,.816773))*vec2(2560.,1097.));
+     float face=1.-smoothstep(102.,255.,eyeDistance);
+     alpha=mix(alpha,smoothstep(.011,.051,uProgress),face);
      color=mix(texture2D(uFrom,vUv).rgb,color,alpha);
    }
    gl_FragColor=vec4(color,1.);

@@ -78,11 +78,11 @@
       "files": [
         {
           "file": "public/leaders/washington/battle.webp",
-          "sha256": "aa04e02d13b79efb9fe6f3365f5920b7655b74f8b12074e4de85350b4f665ff1"
+          "sha256": "970ee8c09090c7a8c3901a5f9c67ea14908e4f0995c9d83aff678df3a2f76bb8"
         },
         {
           "file": "public/leaders/washington/battle-depth.webp",
-          "sha256": "43db44d321c6351a68a1322ba23584a362d2622d00e1a50959a484b95d4cefea"
+          "sha256": "a5d857b761089a2b0a2ddba6e9cb7cc8ef5116be83f36c434ad492fb28b538d1"
         }
       ]
     },
@@ -92,11 +92,11 @@
       "files": [
         {
           "file": "public/leaders/prince-eugene/battle.webp",
-          "sha256": "a454e8917fd12fd9c73b7c0fec52b6364534c3971f5402d5065e5087f35d1f3e"
+          "sha256": "1e2f8494b065e68d5e6b88d3d7596fb0dd6746cc12e8fe478a1e50db8bce29cb"
         },
         {
           "file": "public/leaders/prince-eugene/battle-depth.webp",
-          "sha256": "550f6c0048a705449b88a0d81468f0a6c51fc388a91dee86c942a88411704a9a"
+          "sha256": "285eb01337359c3ea6f4bbbf7c85cfde872449763336ba138a7f08f5d5c1f30a"
         }
       ]
     },
@@ -106,11 +106,11 @@
       "files": [
         {
           "file": "public/leaders/joan-of-arc/battle.webp",
-          "sha256": "4bc33e094456ad74e5a7fd376e926231b23aa9e02e97119fe4bfc32111428279"
+          "sha256": "18ff973cb16dc6a761727d7ae39d807e657941420c0aaff0d0b743a26221746a"
         },
         {
           "file": "public/leaders/joan-of-arc/battle-depth.webp",
-          "sha256": "dff736d1e5ee18d420b139041df99c7d9f0dbaa4649627c4e66f99de6b3cf4f8"
+          "sha256": "2bb33ff9e69760479bb3c126eec0f7c359ec8285603d8b9cf52a1035e38d106d"
         }
       ]
     },
@@ -120,11 +120,11 @@
       "files": [
         {
           "file": "public/leaders/napoleon/battle.webp",
-          "sha256": "24412ba9012afddba25797e11c5c072a3420bb37e1b2da17399097040ecb191a"
+          "sha256": "dc44a4da33f90001a484803d1942b7e3726480a112940b90c0cbd32c106464e0"
         },
         {
           "file": "public/leaders/napoleon/battle-depth.webp",
-          "sha256": "d27d79d8b1a73027f47ada1a08ee7df8c36f1e8e930f4c1b8a0901a23942adaa"
+          "sha256": "ccd3f5805699d3a972089e22cbbc673de063ad3cbbd637b41ef2fc0c536cfe7f"
         }
       ]
     }
@@ -141,7 +141,7 @@
     "outputs": [
       {
         "file": "statue-film.mp4",
-        "bytes": 25539323,
+        "bytes": 22402643,
         "duration": 37.5,
         "width": 1920,
         "height": 1080,
@@ -153,7 +153,7 @@
       },
       {
         "file": "statue-film-vertical.mp4",
-        "bytes": 24383729,
+        "bytes": 21262677,
         "duration": 37.5,
         "width": 1080,
         "height": 1920,
